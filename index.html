@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CampusCash – Student Budget & Survival</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--br:#e5e7eb;--ac:#4f46e5;--ac2:#eef2ff;--ok:#16a34a;--wn:#d97706;--bd:#dc2626;--gold:#f59e0b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--ac2);color:var(--ac);font-weight:600}
+.pill.gold{background:var(--gold);color:#222}
+.card{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:0}
+.hero .big{font-size:38px;font-weight:800;letter-spacing:-1px}
+.hero small{opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid div{background:rgba(255,255,255,.16);border-radius:12px;padding:10px}
+.grid b{display:block;font-size:18px}
+.mu{color:var(--mu);font-size:13px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
+button.ghost{background:var(--ac2);color:var(--ac)}
+button.sm{width:auto;padding:6px 10px;margin:0;font-size:13px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.cat{background:var(--bg);border:2px solid var(--br);border-radius:12px;padding:8px 2px;text-align:center;font-size:11px;cursor:pointer}
+.cat span{display:block;font-size:22px}.cat.on{border-color:var(--ac);background:var(--ac2)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--br)}
+.row:last-child{border:0}.row .e{font-size:22px}.row .m{flex:1;min-width:0}.row .m div:first-child{font-weight:600}
+.bar{height:8px;background:var(--br);border-radius:9px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ac)}
+.ad{border:1px dashed var(--mu);border-radius:12px;padding:10px;font-size:13px;text-align:center;color:var(--mu);margin-bottom:12px}
+.ad a{color:var(--ac);font-weight:600;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--br);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mu);margin:0;border-radius:0;padding:10px 0;font-size:10px}
+nav button span{display:block;font-size:18px}nav button.on{color:var(--ac)}
+.lock{opacity:.55}
+ul.f{padding-left:20px;margin:8px 0}ul.f li{margin:5px 0}
+.price{display:flex;gap:10px}.price div{flex:1;border:2px solid var(--br);border-radius:14px;padding:12px;text-align:center}.price div.best{border-color:var(--ac)}
+.price b{font-size:22px;display:block}
+textarea{height:110px;font-size:12px}
+.seg{display:flex;gap:6px;margin-bottom:4px}.seg button{margin:0;background:var(--bg);color:var(--mu);border:2px solid var(--br)}.seg button.on{border-color:var(--ac);color:var(--ac);background:var(--ac2)}
+.err{color:var(--bd);font-size:13px;margin-top:8px}.two{display:flex;gap:8px;align-items:center}.two input{flex:1;min-width:0}.two button{width:auto;margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.grid3 div{background:var(--bg);border-radius:12px;padding:10px}.grid3 small{display:block;color:var(--mu)}.grid3 b{font-size:16px}
+.b1{fill:var(--ac)}.b2{fill:var(--ok)}.tl{fill:var(--mu)}.dot{display:inline-block;width:9px;height:9px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav id="nav"></nav>
+<script>
+var CATS=[["food","🍜","Food"],["transport","🚌","Transport"],["airtime","📱","Airtime"],["rent","🏠","Rent/bills"],["study","📚","Study"],["fun","🎉","Fun"],["health","💊","Health"],["other","🧾","Other"]];
+var TIPS=["Cook in batches: one big pot covers 3–4 meals.","Buy airtime/data bundles, not pay-as-you-go.","Walk or share rides for short trips.","Check student discounts before you pay.","Pay yourself first: set aside 10% on allowance day.","Track every small spend; it adds up fast."];
+var S={allowance:0,currency:"$",next:"",expenses:[],income:[],goals:[],splits:[],budgets:{},premium:false};
+var view="home",pick="food",showCSV=false;
+try{var r=localStorage.getItem("campuscash");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem("campuscash",JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){return ymd(new Date())}
+function m(n){return S.currency+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})}
+function spent(){return S.expenses.reduce(function(a,e){return a+e.amt},0)}
+function daysLeft(){if(!S.next)return 0;var d=Math.ceil((new Date(S.next+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);return Math.max(d,0)}
+function byCat(){var o={};S.expenses.forEach(function(e){o[e.cat]=(o[e.cat]||0)+e.amt});return o}
+function ci(k){return CATS.filter(function(c){return c[0]==k})[0]||CATS[7]}
+function go(v){view=v;render()}
+function adBox(){return S.premium?"":'<div class="ad">Ad · Student meal deals near campus, 20% off <br><a onclick="go(\'premium\')">Remove ads with Premium</a></div>'}
+
+function home(){
+ var bal=S.allowance+incTotal()-spent(),dl=daysLeft(),safe=dl>0?bal/dl:bal;
+ var st=bal<0?["Over budget","var(--bd)"]:(S.allowance&&safe<S.allowance/30*0.6?["Tight – survival mode","var(--wn)"]:["On track","var(--ok)"]);
+ var h='<div class="top"><h1>🎓 CampusCash</h1><span class="pill'+(S.premium?' gold':'')+'">'+(S.premium?"Premium":"Free")+'</span></div>';
+ h+='<div class="card hero"><small>Left this cycle</small><div class="big">'+m(bal)+'</div><small style="font-weight:700">● '+st[0]+'</small>';
+ h+='<div class="grid"><div><small>Safe to spend/day</small><b>'+(S.next?m(Math.max(safe,0)):"–")+'</b></div><div><small>Days to allowance</small><b>'+(S.next?dl:"–")+'</b></div><div><small>Spent</small><b>'+m(spent())+'</b></div><div><small>Allowance'+(incTotal()?' + income':'')+'</small><b>'+m(S.allowance+incTotal())+'</b></div></div></div>';
+ h+=adBox();
+ var bc=byCat(),tot=spent()||1;
+ h+='<div class="card"><h2>Where it goes</h2>';
+ var any=false;CATS.forEach(function(c){var v=bc[c[0]];if(!v)return;any=true;var lim=S.premium&&S.budgets[c[0]];
+  h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+c[1]+' '+c[2]+'</span><b'+(lim&&v>lim?' style="color:var(--bd)"':'')+'>'+m(v)+(lim?' / '+m(lim):'')+'</b></div><div class="bar"><i style="width:'+Math.min(100,(lim?v/lim:v/tot)*100)+'%;'+(lim&&v>lim?'background:var(--bd)':'')+'"></i></div></div>'});
+ if(!any)h+='<div class="mu">No spending yet. Tap + to add your first expense.</div>';
+ h+='</div>';
+ h+='<div class="card"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
+ h+='<button onclick="saveSet()">Save</button><button class="ghost" onclick="newCycle()">Start new cycle (clears spending)</button></div>';
+ h+='<div class="card"><h2>💡 Survival tip</h2><div class="mu">'+TIPS[new Date().getDate()%TIPS.length]+'</div></div>';
+ return h}
+function saveSet(){S.allowance=parseFloat($("al").value)||0;S.next=$("nx").value;S.currency=$("cu").value||"$";save();render()}
+function newCycle(){if(confirm("Clear all spending and start fresh?")){S.expenses=[];S.income=[];save();render()}}
+
+var atype="exp",dAm="",dNt="";
+function incTotal(){return S.income.reduce(function(a,e){return a+e.amt},0)}
+function rdA(){var a=$("am"),n=$("nt");if(a&&n){dAm=a.value;dNt=n.value}}
+function setPick(k){rdA();pick=k;render()}
+function setType(t){rdA();atype=t;render()}
+function add(){
+ var inc=atype=="inc";
+ var h='<div class="top"><h1>Add '+(inc?"income":"expense")+'</h1></div><div class="card"><div class="seg"><button class="'+(inc?'':'on')+'" onclick="setType(\'exp\')">Expense</button><button class="'+(inc?'on':'')+'" onclick="setType(\'inc\')">Income</button></div><label>Amount</label><input id="am" type="number" inputmode="decimal" placeholder="0.00" value="'+esc(dAm)+'" style="font-size:28px;font-weight:700">';
+ if(!inc){h+='<label>Category</label><div class="cats">';
+  CATS.forEach(function(c){h+='<div class="cat'+(pick==c[0]?' on':'')+'" onclick="setPick(\''+c[0]+'\')"><span>'+c[1]+'</span>'+c[2]+'</div>'});h+='</div>'}
+ h+='<label>Note (optional)</label><input id="nt" value="'+esc(dNt)+'" placeholder="'+(inc?"e.g. part-time job":"e.g. rice & beans")+'"><button onclick="addExp()">Save '+(inc?"income":"expense")+'</button></div>';
+ return h+adBox()}
+function addExp(){var a=parseFloat($("am").value);if(!(a>0)){$("am").focus();return}
+ var n=$("nt").value.trim();
+ if(atype=="inc")S.income.unshift({id:Date.now(),amt:a,note:n,date:today()});
+ else S.expenses.unshift({id:Date.now(),amt:a,cat:pick,note:n,date:today()});
+ dAm="";dNt="";save();view="home";render()}
+
+function hist(){
+ var all=S.expenses.map(function(e){return Object.assign({t:"e"},e)}).concat(S.income.map(function(e){return Object.assign({t:"i"},e)}));
+ all.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
+ var h='<div class="top"><h1>History</h1><span class="mu">'+all.length+' items</span></div><div class="card">';
+ if(!all.length)h+='<div class="mu">Nothing logged yet.</div>';
+ all.forEach(function(e){var i=e.t=="i",c=i?["","💵","Income"]:ci(e.cat);
+  h+='<div class="row"><div class="e">'+c[1]+'</div><div class="m"><div>'+(esc(e.note)||c[2])+'</div><div class="mu">'+c[2]+' · '+e.date+'</div></div><b'+(i?' style="color:var(--ok)"':'')+'>'+(i?'+':'')+m(e.amt)+'</b><button class="sm ghost" onclick="del('+e.id+',\''+e.t+'\')">✕</button></div>'});
+ return h+'</div>'+adBox()}
+function del(id,t){if(t=="i")S.income=S.income.filter(function(e){return e.id!=id});else S.expenses=S.expenses.filter(function(e){return e.id!=id});save();render()}
+
+function dd(s){return Math.round((new Date(s+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5)}
+function gsum(g){return g.contribs.reduce(function(a,c){return a+c.amt},0)}
+var gerr="";
+function goals(){
+ var h='<div class="top"><h1>🎯 Savings goals</h1><span class="mu">'+S.goals.length+' goals</span></div>';
+ h+='<div class="card"><h2>New goal</h2><label>Goal name</label><input id="gn" placeholder="e.g. New laptop"><label>Target amount</label><input id="gt" type="number" inputmode="decimal" placeholder="0.00"><label>Deadline</label><input id="gd" type="date"><button onclick="addGoal()">Create goal</button>'+(gerr?'<div class="err">'+gerr+'</div>':'')+'</div>';
+ S.goals.forEach(function(g){
+  var s=gsum(g),rem=Math.max(g.target-s,0),p=Math.min(100,s/g.target*100),dl=dd(g.deadline),note;
+  if(rem<=0)note='<span style="color:var(--ok)">🎉 Goal reached</span>';
+  else if(dl<0)note='<span style="color:var(--bd)">Deadline passed '+(-dl)+' day'+(dl==-1?'':'s')+' ago</span>';
+  else if(dl==0)note='Deadline is today · '+m(rem)+' to go';
+  else note=dl+' days left · save about '+m(rem/dl)+'/day or '+m(rem/Math.max(dl/7,1))+'/week';
+  h+='<div class="card"><div style="display:flex;justify-content:space-between"><h2 style="margin:0">'+esc(g.name)+'</h2><b>'+Math.round(p)+'%</b></div><div class="bar" style="height:12px;margin:8px 0"><i style="width:'+p+'%;background:'+(rem<=0?'var(--ok)':'var(--ac)')+'"></i></div><div style="display:flex;justify-content:space-between"><span>Saved <b>'+m(s)+'</b></span><span>Remaining <b>'+m(rem)+'</b></span></div><div class="mu" style="margin:6px 0 10px">Target '+m(g.target)+' by '+g.deadline+'<br>'+note+'</div>'
+  +'<div class="two"><input id="gc'+g.id+'" type="number" inputmode="decimal" placeholder="Add savings"><button class="sm" onclick="addC('+g.id+')">Add</button></div><div class="two" style="margin-top:8px;justify-content:space-between"><span class="mu">'+g.contribs.length+' contribution'+(g.contribs.length==1?'':'s')+'</span><span><button class="sm ghost" onclick="undoC('+g.id+')">Undo last</button> <button class="sm ghost" onclick="delG('+g.id+')">Delete</button></span></div></div>'});
+ if(!S.goals.length)h+='<div class="mu" style="text-align:center">No goals yet. Create one above.</div>';
+ return h}
+function addGoal(){var n=$("gn").value.trim(),t=parseFloat($("gt").value),d=$("gd").value;
+ if(!n)gerr="Give your goal a name.";else if(!(t>0))gerr="Enter a target amount above zero.";else if(!d)gerr="Choose a deadline.";else if(dd(d)<0)gerr="The deadline can’t be in the past.";else gerr="";
+ if(!gerr)S.goals.push({id:Date.now(),name:n,target:t,deadline:d,contribs:[]});save();render()}
+function gf(id){return S.goals.filter(function(g){return g.id==id})[0]}
+function addC(id){var a=parseFloat($("gc"+id).value);if(!(a>0)){$("gc"+id).focus();return}gf(id).contribs.push({amt:a,date:today()});save();render()}
+function undoC(id){gf(id).contribs.pop();save();render()}
+function delG(id){if(confirm("Delete this goal?")){S.goals=S.goals.filter(function(g){return g.id!=id});save();render()}}
+
+var D={title:"",total:"",mode:"equal",people:[{name:"Me",share:""},{name:"",share:""}],err:""};
+function rdD(){if(!$("sb_t"))return;D.title=$("sb_t").value;D.total=$("sb_a").value;D.people.forEach(function(p,i){if(i>0)p.name=$("sp_n"+i).value;var s=$("sp_s"+i);if(s)p.share=s.value})}
+function setMode(x){rdD();D.mode=x;D.err="";render()}
+function addP(){rdD();D.people.push({name:"",share:""});render()}
+function rmP(i){rdD();D.people.splice(i,1);render()}
+function splits(){
+ var cu=D.mode=="custom",n=D.people.length,owed=0,h='<div class="top"><h1>🧾 Split bills</h1></div>';
+ S.splits.forEach(function(b){b.people.forEach(function(p){if(!p.paid)owed+=p.share})});
+ if(S.splits.length)h+='<div class="card"><div class="mu">Friends still owe you</div><div style="font-size:30px;font-weight:800;color:'+(owed>0?'var(--wn)':'var(--ok)')+'">'+m(owed)+'</div></div>';
+ h+='<div class="card"><h2>New split <span class="mu">(you paid the bill)</span></h2><label>What for?</label><input id="sb_t" value="'+esc(D.title)+'" placeholder="e.g. Pizza night"><label>Bill total</label><input id="sb_a" type="number" inputmode="decimal" value="'+esc(D.total)+'" placeholder="0.00"><div class="seg" style="margin-top:12px"><button class="'+(cu?'':'on')+'" onclick="setMode(\'equal\')">Split equally</button><button class="'+(cu?'on':'')+'" onclick="setMode(\'custom\')">Custom amounts</button></div>';
+ D.people.forEach(function(p,i){
+  h+='<div class="two" style="margin-top:8px">'+(i==0?'<input value="Me (paid the bill)" disabled>':'<input id="sp_n'+i+'" placeholder="Friend’s name" value="'+esc(p.name)+'">')+(cu?'<input id="sp_s'+i+'" type="number" inputmode="decimal" placeholder="Share" value="'+esc(p.share)+'">':'')+(i>1&&n>2?'<button class="sm ghost" onclick="rmP('+i+')">✕</button>':'')+'</div>'});
+ h+='<button class="ghost" onclick="addP()">+ Add person</button><button onclick="saveSplit()">Save split</button>'+(D.err?'<div class="err">'+D.err+'</div>':'')+'</div>';
+ S.splits.forEach(function(b){
+  var out=0,np=0;b.people.forEach(function(p){if(p.paid)np++;else out+=p.share});
+  h+='<div class="card"><div style="display:flex;justify-content:space-between"><h2 style="margin:0">'+esc(b.title)+'</h2><b>'+m(b.total)+'</b></div><div class="mu" style="margin-bottom:6px">'+b.date+' · '+(out<=0?'<span style="color:var(--ok)">Settled ✓</span>':np+' of '+b.people.length+' paid · '+m(out)+' owed')+'</div>';
+  b.people.forEach(function(p,i){h+='<div class="row"><div class="m"><div>'+esc(p.name)+'</div><div class="mu">'+m(p.share)+'</div></div>'+(i==0?'<span class="mu">You paid</span>':'<button class="sm '+(p.paid?'ghost':'')+'" onclick="togP('+b.id+','+i+')">'+(p.paid?'Paid ✓':'Mark paid')+'</button>')+'</div>'});
+  h+='<button class="ghost" onclick="delS('+b.id+')">Delete split</button></div>'});
+ return h}
+function saveSplit(){rdD();var tc=Math.round((parseFloat(D.total)||0)*100),n=D.people.length,cu=D.mode=="custom",sh=[],i,seen={};
+ if(tc<=0){D.err="Enter the bill total.";return render()}
+ for(i=1;i<n;i++){var nm=D.people[i].name.trim().toLowerCase();
+  if(!nm){D.err="Give every person a name.";return render()}
+  if(nm=="me"||seen[nm]){D.err="Each person needs a different name.";return render()}seen[nm]=1}
+ if(cu){var sum=0;for(i=0;i<n;i++){var c=Math.round((parseFloat(D.people[i].share)||0)*100);if(c<0){D.err="Shares can’t be negative.";return render()}sh.push(c);sum+=c}
+  if(sum!=tc){D.err="Shares add up to "+m(sum/100)+" but the bill is "+m(tc/100)+".";return render()}}
+ else{var b=Math.floor(tc/n),r=tc-b*n;for(i=0;i<n;i++)sh.push(b+(i<r?1:0))}
+ S.splits.unshift({id:Date.now(),title:D.title.trim()||"Shared bill",total:tc/100,date:today(),people:D.people.map(function(p,i){return{name:i==0?"Me":p.name.trim(),share:sh[i]/100,paid:i==0}})});
+ D={title:"",total:"",mode:"equal",people:[{name:"Me",share:""},{name:"",share:""}],err:""};save();render()}
+function sf(id){return S.splits.filter(function(b){return b.id==id})[0]}
+function togP(id,i){var p=sf(id).people[i];p.paid=!p.paid;save();render()}
+function delS(id){if(confirm("Delete this split?")){S.splits=S.splits.filter(function(b){return b.id!=id});save();render()}}
+
+var wo=0;
+function mon(o){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+o*7);return d}
+function rng(o){var a=mon(o),b=new Date(a);b.setDate(a.getDate()+6);return[ymd(a),ymd(b)]}
+function sm(arr,r){return arr.reduce(function(t,x){return x.date>=r[0]&&x.date<=r[1]?t+x.amt:t},0)}
+function reports(){
+ var r=rng(wo),p=rng(wo-1),ex=sm(S.expenses,r),inc=sm(S.income,r),pe=sm(S.expenses,p),net=inc-ex;
+ var h='<div class="top"><h1>📈 Weekly report</h1></div><div class="card"><div class="two" style="align-items:center"><button class="sm ghost" style="flex:0 0 auto" onclick="wo--;render()">‹ Prev</button><b style="text-align:center">'+(wo==0?'This week':r[0]+' → '+r[1])+'</b><button class="sm ghost" style="flex:0 0 auto'+(wo>=0?';opacity:.4':'')+'" '+(wo>=0?'disabled ':'')+'onclick="wo++;render()">Next ›</button></div>';
+ h+='<div class="grid3"><div><small>Income</small><b style="color:var(--ok)">'+m(inc)+'</b></div><div><small>Spent</small><b>'+m(ex)+'</b></div><div><small>Net</small><b style="color:'+(net<0?'var(--bd)':'var(--ok)')+'">'+(net<0?'-':'')+m(Math.abs(net))+'</b></div></div>';
+ var cmp;if(pe>0){var df=ex-pe,pc=Math.round(Math.abs(df)/pe*100);cmp=df==0?'Same spending as the week before.':'You spent <b style="color:'+(df>0?'var(--bd)':'var(--ok)')+'">'+m(Math.abs(df))+' ('+pc+'%) '+(df>0?'more':'less')+'</b> than the week before ('+m(pe)+').'}
+ else cmp=ex>0?'No spending recorded the week before.':'Nothing spent this week.';
+ h+='<div class="mu" style="margin-top:10px">'+cmp+'</div></div>';
+ var bc={};S.expenses.forEach(function(e){if(e.date>=r[0]&&e.date<=r[1])bc[e.cat]=(bc[e.cat]||0)+e.amt});
+ h+='<div class="card"><h2>Spending by category</h2>';var any=false;
+ CATS.slice().sort(function(a,b){return(bc[b[0]]||0)-(bc[a[0]]||0)}).forEach(function(c){var v=bc[c[0]];if(!v)return;any=true;
+  h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+c[1]+' '+c[2]+'</span><b>'+m(v)+' <span class="mu">'+Math.round(v/ex*100)+'%</span></b></div><div class="bar"><i style="width:'+(v/ex*100)+'%"></i></div></div>'});
+ if(!any)h+='<div class="mu">No spending this week.</div>';h+='</div>';
+ var W=[],mx=1,k;for(k=wo-5;k<=wo;k++){var q=rng(k),e=sm(S.expenses,q),i=sm(S.income,q);W.push({l:mon(k),e:e,i:i});mx=Math.max(mx,e,i)}
+ var sv='<svg viewBox="0 0 300 140" width="100%" role="img" aria-label="Income and spending for the last 6 weeks">';
+ W.forEach(function(w,j){var x=j*50+6,he=w.e/mx*100,hi=w.i/mx*100;
+  sv+='<rect class="b1" x="'+x+'" y="'+(110-he)+'" width="17" height="'+he+'" rx="3"/><rect class="b2" x="'+(x+19)+'" y="'+(110-hi)+'" width="17" height="'+hi+'" rx="3"/><text class="tl" x="'+(x+18)+'" y="126" text-anchor="middle" font-size="9"'+(j==5?' font-weight="700"':'')+'>'+w.l.getDate()+'/'+(w.l.getMonth()+1)+'</text>'});
+ sv+='<line x1="0" y1="110" x2="300" y2="110" stroke="var(--br)"/></svg>';
+ h+='<div class="card"><h2>Last 6 weeks</h2>'+sv+'<div class="mu" style="display:flex;gap:14px;justify-content:center"><span><i class="dot" style="background:var(--ac)"></i> Spent</span><span><i class="dot" style="background:var(--ok)"></i> Income</span><span>Max '+m(mx)+'</span></div><div class="mu" style="text-align:center">Weeks start Monday · labels show the start date</div></div>';
+ return h}
+
+function prem(){
+ var h='<div class="top"><h1>⭐ Premium</h1></div>';
+ if(S.premium){
+  var bc=byCat(),top=null;for(var k in bc)if(!top||bc[k]>bc[top])top=k;
+  var n=new Set(S.expenses.map(function(e){return e.date})).size||1;
+  h+='<div class="card"><h2>📊 Insights</h2><div class="mu">Top category: <b style="color:var(--tx)">'+(top?ci(top)[1]+' '+ci(top)[2]:"–")+'</b><br>Average per active day: <b style="color:var(--tx)">'+m(spent()/n)+'</b></div></div>';
+  h+='<div class="card"><h2>🎯 Category budgets</h2><div class="mu" style="margin-bottom:6px">Set a limit; you’ll see red when you pass it.</div>';
+  CATS.forEach(function(c){h+='<label>'+c[1]+' '+c[2]+'</label><input type="number" inputmode="decimal" value="'+(S.budgets[c[0]]||"")+'" onchange="setB(\''+c[0]+'\',this.value)" placeholder="No limit">'});
+  h+='</div><div class="card"><h2>📤 Export</h2><button class="ghost" style="margin-top:0" onclick="showCSV=!showCSV;render()">'+(showCSV?"Hide":"Show")+' CSV to copy</button>';
+  if(showCSV){var csv="date,category,note,amount\n"+S.expenses.map(function(e){return e.date+","+ci(e.cat)[2]+',"'+e.note.replace(/"/g,'""')+'",'+e.amt}).join("\n");h+='<textarea readonly onclick="this.select()">'+esc(csv)+'</textarea>'}
+  h+='</div><div class="card"><button class="ghost" style="margin-top:0" onclick="S.premium=false;save();render()">End demo subscription</button></div>';
+  return h}
+ h+='<div class="card"><h2>Stretch further with Premium</h2><ul class="f"><li>🚫 No ads</li><li>🎯 Per-category budgets with overspend alerts</li><li>📊 Spending insights</li><li>📤 CSV export</li></ul>';
+ h+='<div class="price"><div><b>$2.99</b><span class="mu">per month</span></div><div class="best"><b>$19.99</b><span class="mu">per year · save 44%</span></div></div>';
+ h+='<button onclick="S.premium=true;save();render()">Start 7-day free trial</button><div class="mu" style="text-align:center;margin-top:8px">Demo only: no payment is taken. Prices are placeholders.</div></div>';
+ return h}
+function setB(k,v){var n=parseFloat(v);if(n>0)S.budgets[k]=n;else delete S.budgets[k];save()}
+
+function render(){
+ $("app").innerHTML=({home:home,add:add,goals:goals,split:splits,reports:reports,hist:hist,premium:prem})[view]();
+ var t=[["home","🏠","Home"],["add","➕","Add"],["goals","🎯","Goals"],["split","🧾","Split"],["reports","📈","Reports"],["hist","📜","History"],["premium","⭐","Premium"]];
+ $("nav").innerHTML=t.map(function(x){return '<button class="'+(view==x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
+ window.scrollTo(0,0)}
+render();
+</script>
+</body>
+</html>
