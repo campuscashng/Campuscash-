@@ -1,5 +1,5 @@
 /* CampusCash service worker. Bump VERSION whenever you upload new app files. */
-const VERSION = "campuscash-v1";
+const VERSION = "campuscash-v2";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
