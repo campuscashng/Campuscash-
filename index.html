@@ -76,10 +76,36 @@ textarea{height:110px;font-size:12px}
 <script>
 var CATS=[["food","🍜","Food"],["transport","🚌","Transport"],["airtime","📱","Airtime"],["rent","🏠","Rent/bills"],["study","📚","Study"],["fun","🎉","Fun"],["health","💊","Health"],["other","🧾","Other"]];
 var TIPS=["Cook in batches: one big pot covers 3–4 meals.","Buy airtime/data bundles, not pay-as-you-go.","Walk or share rides for short trips.","Check student discounts before you pay.","Pay yourself first: set aside 10% on allowance day.","Track every small spend; it adds up fast."];
-var S={allowance:0,currency:"$",next:"",expenses:[],income:[],goals:[],splits:[],budgets:{},premium:false};
+var STORE="campuscash",VER=1,PREMIUM_LIVE=false,ADS_LIVE=false,safeMode=false,loadMsg="";
+function fresh(){return{v:VER,allowance:0,currency:"₦",next:"",expenses:[],income:[],goals:[],splits:[],budgets:{},premium:false}}
+var S=fresh();
 var view="home",pick="food",showCSV=false;
-try{var r=localStorage.getItem("campuscash");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-function save(){try{localStorage.setItem("campuscash",JSON.stringify(S))}catch(e){}}
+function bak(raw){try{localStorage.setItem(STORE+"_backup_"+Date.now(),raw);return true}catch(e){return false}}
+function isObj(x){return !!x&&typeof x==="object"&&!Array.isArray(x)}
+function okNum(x){return typeof x==="number"&&isFinite(x)}
+var MSG_COPY="Some saved data couldn’t be read, so a safe copy was kept on this device and the app carried on.";
+var MSG_NOCOPY="Some saved data couldn’t be read and a safe copy couldn’t be made, so changes won’t be saved on this device for now. Your original data hasn’t been touched.";
+function loadState(){
+ var raw=null,d=null,fixed=false,s,k;
+ try{raw=localStorage.getItem(STORE)}catch(e){return}
+ if(raw===null||raw==="")return;
+ try{d=JSON.parse(raw)}catch(e){d=null}
+ if(!isObj(d)){if(bak(raw))loadMsg=MSG_COPY;else{safeMode=true;loadMsg=MSG_NOCOPY}return}
+ s=fresh();Object.assign(s,d);
+ if(!("currency" in d)||typeof s.currency!=="string"||!s.currency)s.currency="$";
+ ["expenses","income"].forEach(function(k){var a=Array.isArray(s[k])?s[k]:(fixed=true,[]);s[k]=a.filter(function(x){var ok=isObj(x)&&okNum(x.amt)&&typeof x.date==="string";if(!ok)fixed=true;return ok})});
+ s.goals=(Array.isArray(s.goals)?s.goals:(fixed=true,[])).filter(function(g){var ok=isObj(g)&&okNum(g.target)&&g.target>0&&typeof g.deadline==="string"&&typeof g.name==="string";if(!ok){fixed=true;return false}
+  if(!Array.isArray(g.contribs)){g.contribs=[];fixed=true}else{var n=g.contribs.length;g.contribs=g.contribs.filter(function(c){return isObj(c)&&okNum(c.amt)});if(g.contribs.length!=n)fixed=true}return true});
+ s.splits=(Array.isArray(s.splits)?s.splits:(fixed=true,[])).filter(function(b){var ok=isObj(b)&&okNum(b.total)&&Array.isArray(b.people)&&b.people.length>0&&b.people.every(function(p){return isObj(p)&&okNum(p.share)&&typeof p.name==="string"});if(!ok)fixed=true;return ok});
+ if(!isObj(s.budgets)){s.budgets={};fixed=true}
+ if(!okNum(s.allowance)){s.allowance=0;fixed=true}
+ if(typeof s.next!=="string")s.next="";
+ s.premium=s.premium===true;
+ s.v=Math.max(okNum(+d.v)?+d.v:0,VER);
+ if(fixed){if(bak(raw))loadMsg=MSG_COPY;else{safeMode=true;loadMsg=MSG_NOCOPY}}
+ S=s}
+loadState();
+function save(){if(safeMode)return;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -90,26 +116,37 @@ function daysLeft(){if(!S.next)return 0;var d=Math.ceil((new Date(S.next+"T00:00
 function byCat(){var o={};S.expenses.forEach(function(e){o[e.cat]=(o[e.cat]||0)+e.amt});return o}
 function ci(k){return CATS.filter(function(c){return c[0]==k})[0]||CATS[7]}
 function go(v){view=v;render()}
-function adBox(){return S.premium?"":'<div class="ad">Ad · Student meal deals near campus, 20% off <br><a onclick="go(\'premium\')">Remove ads with Premium</a></div>'}
+function isPrem(){return PREMIUM_LIVE&&S.premium}
+function adBox(){if(!ADS_LIVE||isPrem())return"";return'<div class="ad">Ad · Student meal deals near campus, 20% off <br><a onclick="go(\'premium\')">Remove ads with Premium</a></div>'}
 
 function home(){
  var bal=S.allowance+incTotal()-spent(),dl=daysLeft(),safe=dl>0?bal/dl:bal;
  var st=bal<0?["Over budget","var(--bd)"]:(S.allowance&&safe<S.allowance/30*0.6?["Tight – survival mode","var(--wn)"]:["On track","var(--ok)"]);
- var h='<div class="top"><h1>🎓 CampusCash</h1><span class="pill'+(S.premium?' gold':'')+'">'+(S.premium?"Premium":"Free")+'</span></div>';
+ var h='<div class="top"><h1>🎓 CampusCash</h1><span class="pill'+(isPrem()?' gold':'')+'">'+(isPrem()?"Premium":"Free")+'</span></div>';
  h+='<div class="card hero"><small>Left this cycle</small><div class="big">'+m(bal)+'</div><small style="font-weight:700">● '+st[0]+'</small>';
  h+='<div class="grid"><div><small>Safe to spend/day</small><b>'+(S.next?m(Math.max(safe,0)):"–")+'</b></div><div><small>Days to allowance</small><b>'+(S.next?dl:"–")+'</b></div><div><small>Spent</small><b>'+m(spent())+'</b></div><div><small>Allowance'+(incTotal()?' + income':'')+'</small><b>'+m(S.allowance+incTotal())+'</b></div></div></div>';
  h+=adBox();
  var bc=byCat(),tot=spent()||1;
  h+='<div class="card"><h2>Where it goes</h2>';
- var any=false;CATS.forEach(function(c){var v=bc[c[0]];if(!v)return;any=true;var lim=S.premium&&S.budgets[c[0]];
+ var any=false;CATS.forEach(function(c){var v=bc[c[0]];if(!v)return;any=true;var lim=isPrem()&&S.budgets[c[0]];
   h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+c[1]+' '+c[2]+'</span><b'+(lim&&v>lim?' style="color:var(--bd)"':'')+'>'+m(v)+(lim?' / '+m(lim):'')+'</b></div><div class="bar"><i style="width:'+Math.min(100,(lim?v/lim:v/tot)*100)+'%;'+(lim&&v>lim?'background:var(--bd)':'')+'"></i></div></div>'});
  if(!any)h+='<div class="mu">No spending yet. Tap + to add your first expense.</div>';
  h+='</div>';
  h+='<div class="card"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
  h+='<button onclick="saveSet()">Save</button><button class="ghost" onclick="newCycle()">Start new cycle (clears spending)</button></div>';
  h+='<div class="card"><h2>💡 Survival tip</h2><div class="mu">'+TIPS[new Date().getDate()%TIPS.length]+'</div></div>';
+ h+=dataCard();
  return h}
 function saveSet(){S.allowance=parseFloat($("al").value)||0;S.next=$("nx").value;S.currency=$("cu").value||"$";save();render()}
+function dataCard(){return '<div class="card"><h2>🔒 Your data</h2><div class="mu">Your financial data is saved on this device only. It may be lost if you clear your browser data, uninstall the app or switch phones. Cloud backup isn’t available yet.</div>'+(loadMsg?'<div class="mu" style="color:var(--wn);margin-top:8px">'+loadMsg+'</div>':'')+'<button class="ghost" style="color:var(--bd)" onclick="eraseAll()">Erase all my data</button></div>'}
+function eraseAll(){
+ if(!confirm("Erase ALL your CampusCash data on this device?\n\nThis removes your allowance, expenses, income, savings goals, split bills and budgets. It can’t be undone."))return;
+ if(!confirm("Last check: erase everything permanently?"))return;
+ var ok=true;
+ try{localStorage.removeItem(STORE);var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(STORE+"_backup_")===0)ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)})}catch(e){ok=false}
+ if(!ok){alert("We couldn’t erase your data because storage isn’t available. Nothing was changed.");return}
+ S=fresh();safeMode=false;loadMsg="";view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
+ D={title:"",total:"",mode:"equal",people:[{name:"Me",share:""},{name:"",share:""}],err:""};render()}
 function newCycle(){if(confirm("Clear all spending and start fresh?")){S.expenses=[];S.income=[];save();render()}}
 
 var atype="exp",dAm="",dNt="";
@@ -221,7 +258,9 @@ function reports(){
  h+='<div class="card"><h2>Last 6 weeks</h2>'+sv+'<div class="mu" style="display:flex;gap:14px;justify-content:center"><span><i class="dot" style="background:var(--ac)"></i> Spent</span><span><i class="dot" style="background:var(--ok)"></i> Income</span><span>Max '+m(mx)+'</span></div><div class="mu" style="text-align:center">Weeks start Monday · labels show the start date</div></div>';
  return h}
 
+function soon(){return '<div class="top"><h1>⭐ Premium</h1><span class="pill">Coming soon</span></div><div class="card"><h2>Premium is on the way</h2><div class="mu">Everything in CampusCash works for free today. We’re working on optional extras and will announce them here when they’re ready. There’s nothing to buy yet.</div><ul class="f"><li>🚫 An ad-free experience</li><li>🎯 Per-category budgets with overspend alerts</li><li>📊 Spending insights</li><li>📤 CSV export</li></ul><div class="mu">Planned features may change.</div></div>'}
 function prem(){
+ if(!PREMIUM_LIVE)return soon();
  var h='<div class="top"><h1>⭐ Premium</h1></div>';
  if(S.premium){
   var bc=byCat(),top=null;for(var k in bc)if(!top||bc[k]>bc[top])top=k;
@@ -252,6 +291,7 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(function () {});
   });
 }
+if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
 </script>
 </body>
 </html>
