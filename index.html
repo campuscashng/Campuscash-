@@ -138,14 +138,95 @@ function home(){
  h+=dataCard();
  return h}
 function saveSet(){S.allowance=parseFloat($("al").value)||0;S.next=$("nx").value;S.currency=$("cu").value||"$";save();render()}
-function dataCard(){return '<div class="card"><h2>🔒 Your data</h2><div class="mu">Your financial data is saved on this device only. It may be lost if you clear your browser data, uninstall the app or switch phones. Cloud backup isn’t available yet.</div>'+(loadMsg?'<div class="mu" style="color:var(--wn);margin-top:8px">'+loadMsg+'</div>':'')+'<button class="ghost" style="color:var(--bd)" onclick="eraseAll()">Erase all my data</button></div>'}
+var BK_FORMAT=1,rst=null,undoRaw=null,dmsg=null,DRE=/^\d{4}-\d{2}-\d{2}$/;
+function pos(x){return okNum(x)&&x>0}
+function str(x){return typeof x==="string"}
+function showDc(){render();var el=$("dc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
+function rfClick(){$("rf").click()}
+function bkData(){var d=JSON.parse(JSON.stringify(S));delete d.premium;return d}
+function dl(txt,name){
+ try{var b=new Blob([txt],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  dmsg=["ok","Backup file "+name+" created. Look in your Downloads or Files app."]}
+ catch(e){dmsg=["err","Couldn’t create the backup file on this device."]}
+ showDc()}
+function backupNow(){
+ var txt=JSON.stringify({app:"CampusCash",format:BK_FORMAT,exportedAt:new Date().toISOString(),data:bkData()},null,2),name="campuscash-backup-"+today()+".json",f=null;
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ try{f=new File([txt],name,{type:"application/json"})}catch(e){}
+ if(ios&&f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+  navigator.share({files:[f],title:"CampusCash backup"}).then(function(){dmsg=["ok","Backup shared. Keep it somewhere safe, such as Files or Drive."];showDc()}).catch(function(e){if(e&&e.name==="AbortError")return;dl(txt,name)});return}
+ dl(txt,name)}
+
+function chkData(d){
+ var bad=0,top=[],s=fresh();
+ function ar(k,fn){var a=d[k];if(!Array.isArray(a)){top.push(k);return[]}return a.reduce(function(o,x){var r=isObj(x)?fn(x):null;if(r)o.push(r);else bad++;return o},[])}
+ s.expenses=ar("expenses",function(e){if(!(okNum(e.id)&&pos(e.amt)&&str(e.cat)&&str(e.date)&&DRE.test(e.date)&&(e.note===undefined||str(e.note))&&(e.label===undefined||str(e.label))))return null;
+  var r={id:e.id,amt:e.amt,cat:e.cat,note:e.note===undefined?"":e.note,date:e.date};if(e.label!==undefined)r.label=e.label;return r});
+ s.income=ar("income",function(e){return okNum(e.id)&&pos(e.amt)&&str(e.date)&&DRE.test(e.date)&&(e.note===undefined||str(e.note))?{id:e.id,amt:e.amt,note:e.note===undefined?"":e.note,date:e.date}:null});
+ s.goals=ar("goals",function(g){if(!(okNum(g.id)&&str(g.name)&&pos(g.target)&&str(g.deadline)&&DRE.test(g.deadline)&&Array.isArray(g.contribs)))return null;
+  if(!g.contribs.every(function(c){return isObj(c)&&pos(c.amt)&&str(c.date)&&DRE.test(c.date)}))return null;
+  return{id:g.id,name:g.name,target:g.target,deadline:g.deadline,contribs:g.contribs.map(function(c){return{amt:c.amt,date:c.date}})}});
+ s.splits=ar("splits",function(b){if(!(okNum(b.id)&&str(b.title)&&pos(b.total)&&str(b.date)&&DRE.test(b.date)&&Array.isArray(b.people)&&b.people.length>=2))return null;
+  if(!b.people.every(function(p){return isObj(p)&&str(p.name)&&p.name&&okNum(p.share)&&p.share>=0&&typeof p.paid==="boolean"}))return null;
+  return{id:b.id,title:b.title,total:b.total,date:b.date,people:b.people.map(function(p){return{name:p.name,share:p.share,paid:p.paid}})}});
+ if(isObj(d.budgets)){Object.keys(d.budgets).forEach(function(k){if(pos(d.budgets[k]))s.budgets[k]=d.budgets[k];else bad++})}else top.push("budgets");
+ if(okNum(d.allowance)&&d.allowance>=0)s.allowance=d.allowance;else top.push("allowance");
+ if(str(d.currency)&&d.currency.length>=1&&d.currency.length<=4)s.currency=d.currency;else top.push("currency");
+ if(str(d.next)&&(d.next===""||DRE.test(d.next)))s.next=d.next;else top.push("next date");
+ return{state:s,bad:bad,top:top}}
+function validateBackup(text){
+ var o,no=function(e){return{ok:false,err:e}};
+ try{o=JSON.parse(text)}catch(e){return no("This file couldn’t be read as a CampusCash backup (it isn’t valid JSON).")}
+ if(!isObj(o)||o.app!=="CampusCash")return no("This isn’t a CampusCash backup file.");
+ if(!okNum(o.format)||o.format<1)return no("This backup file is missing its format information.");
+ if(o.format>BK_FORMAT)return no("This backup was made by a newer version of CampusCash. Please update the app and try again.");
+ var d=o.data;if(!isObj(d))return no("This backup has no data in it.");
+ if(!okNum(d.v)||d.v<1)return no("This backup is missing its data version.");
+ if(d.v>VER)return no("This backup’s data is from a newer version of CampusCash. Please update the app and try again.");
+ var c=chkData(d);
+ if(c.bad||c.top.length)return no("This backup contains invalid data"+(c.bad?" ("+c.bad+" invalid "+(c.bad==1?"entry":"entries")+")":"")+(c.top.length?" (problem with: "+c.top.join(", ")+")":"")+". Nothing was changed.");
+ var s=c.state,ds=s.expenses.concat(s.income).map(function(e){return e.date}).sort(),w=new Date(o.exportedAt);
+ return{ok:true,state:s,info:{when:isNaN(w)?"on an unknown date":w.toLocaleString(),ne:s.expenses.length,ni:s.income.length,ng:s.goals.length,nsp:s.splits.length,from:ds[0]||"",to:ds[ds.length-1]||""}}}
+function loadRestore(name,text){var v=validateBackup(text);rst={name:name,ok:v.ok,err:v.err,state:v.state,info:v.info};showDc()}
+function pickRestore(inp){
+ var f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+ if(f.size>3e6){rst={name:f.name,ok:false,err:"This file is too large to be a CampusCash backup."};showDc();return}
+ var r=new FileReader();r.onload=function(){loadRestore(f.name,String(r.result))};r.onerror=function(){rst={name:f.name,ok:false,err:"This file couldn’t be read."};showDc()};r.readAsText(f)}
+function cancelRestore(){rst=null;showDc()}
+function doRestore(){
+ if(!rst||!rst.ok)return;
+ if(safeMode){dmsg=["err","Saving is paused because of a storage problem, so restore isn’t available. Nothing was changed."];rst=null;showDc();return}
+ var prev=JSON.stringify(S),ns=rst.state;ns.premium=S.premium===true;
+ if(!bak(prev)){dmsg=["err","Couldn’t make a safety copy of your current data, so nothing was changed."];showDc();return}
+ try{localStorage.setItem(STORE,JSON.stringify(ns))}catch(e){dmsg=["err","Couldn’t save the restored data, so nothing was changed."];showDc();return}
+ S=ns;wo=0;undoRaw=prev;rst=null;dmsg=["ok","Backup restored. Your previous data was kept as a safety copy on this device.","undo"];showDc()}
+function undoRestore(){
+ if(!undoRaw||!confirm("Put your previous data back?\n\nAnything you added since restoring will be lost."))return;
+ try{var o=JSON.parse(undoRaw);localStorage.setItem(STORE,undoRaw);S=o}catch(e){dmsg=["err","Couldn’t put your previous data back. Nothing was changed."];showDc();return}
+ undoRaw=null;wo=0;dmsg=["ok","Your previous data has been put back."];showDc()}
+function fm(x,c){return esc(c)+(Math.round(x*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})}
+function rstBox(){
+ if(!rst)return"";
+ var b='<div style="border:1px solid var(--br);border-radius:12px;padding:12px;margin-top:12px"><div class="mu">File: <b style="color:var(--tx)">'+esc(rst.name)+'</b></div>';
+ if(!rst.ok)return b+'<div class="err">'+esc(rst.err)+'</div><button class="ghost" onclick="cancelRestore()">OK</button></div>';
+ var i=rst.info,s=rst.state;
+ b+='<h2 style="margin:10px 0 4px">Restore preview</h2><div class="mu">Backup made '+esc(i.when)+'</div><ul class="f"><li>Allowance: <b>'+fm(s.allowance,s.currency)+'</b>'+(s.next?' · next on '+esc(s.next):'')+'</li><li>Expenses: <b>'+i.ne+'</b></li><li>Income entries: <b>'+i.ni+'</b></li><li>Savings goals: <b>'+i.ng+'</b></li><li>Split bills: <b>'+i.nsp+'</b></li>'+(i.from?'<li>Entries dated '+esc(i.from)+' to '+esc(i.to)+'</li>':'')+'</ul>';
+ b+='<div class="mu"><b style="color:var(--wn)">This replaces your current data</b> ('+S0().join(", ")+'). It is not merged. A safety copy of your current data is kept first.</div>';
+ return b+'<button onclick="doRestore()">Replace my data with this backup</button><button class="ghost" onclick="backupNow()">Save a copy of my current data first</button><button class="ghost" onclick="cancelRestore()">Cancel</button></div>'}
+function S0(){return[S.expenses.length+" expenses",S.income.length+" income entries",S.goals.length+" goals",S.splits.length+" split bills"]}
+function bkSection(){
+ var h='<div class="mu" style="margin-top:12px">Back up your data to a file you can keep in Files or Drive, or send to yourself. Restoring replaces what is on this device.</div>';
+ if(dmsg)h+='<div class="mu" style="margin-top:8px;color:'+(dmsg[0]=="ok"?'var(--ok)':'var(--bd)')+'">'+esc(dmsg[1])+(undoRaw&&dmsg[2]=="undo"?' <button class="sm ghost" onclick="undoRestore()">Undo restore</button>':'')+'</div>';
+ return h+'<input type="file" id="rf" accept=".json,application/json" style="display:none" onchange="pickRestore(this)"><button class="ghost" onclick="backupNow()">Back up my data</button><button class="ghost" onclick="rfClick()">Restore from backup</button>'+rstBox()}
+
+function dataCard(){return '<div class="card" id="dc"><h2>🔒 Your data</h2><div class="mu">Your financial data is saved on this device only. It may be lost if you clear your browser data, uninstall the app or switch phones. Cloud backup isn’t available yet.</div>'+(loadMsg?'<div class="mu" style="color:var(--wn);margin-top:8px">'+loadMsg+'</div>':'')+bkSection()+'<button class="ghost" style="color:var(--bd)" onclick="eraseAll()">Erase all my data</button></div>'}
 function eraseAll(){
  if(!confirm("Erase ALL your CampusCash data on this device?\n\nThis removes your allowance, expenses, income, savings goals, split bills and budgets. It can’t be undone."))return;
  if(!confirm("Last check: erase everything permanently?"))return;
  var ok=true;
  try{localStorage.removeItem(STORE);var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(STORE+"_backup_")===0)ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)})}catch(e){ok=false}
  if(!ok){alert("We couldn’t erase your data because storage isn’t available. Nothing was changed.");return}
- S=fresh();safeMode=false;loadMsg="";view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
+ S=fresh();safeMode=false;loadMsg="";rst=null;undoRaw=null;dmsg=null;view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
  D={title:"",total:"",mode:"equal",people:[{name:"Me",share:""},{name:"",share:""}],err:""};render()}
 function newCycle(){if(confirm("Clear all spending and start fresh?")){S.expenses=[];S.income=[];save();render()}}
 
