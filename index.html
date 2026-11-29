@@ -128,8 +128,8 @@ function home(){
  h+=adBox();
  var bc=byCat(),tot=spent()||1;
  h+='<div class="card"><h2>Where it goes</h2>';
- var any=false;CATS.forEach(function(c){var v=bc[c[0]];if(!v)return;any=true;var lim=isPrem()&&S.budgets[c[0]];
-  h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+c[1]+' '+c[2]+'</span><b'+(lim&&v>lim?' style="color:var(--bd)"':'')+'>'+m(v)+(lim?' / '+m(lim):'')+'</b></div><div class="bar"><i style="width:'+Math.min(100,(lim?v/lim:v/tot)*100)+'%;'+(lim&&v>lim?'background:var(--bd)':'')+'"></i></div></div>'});
+ var any=false;grpList(S.expenses).forEach(function(g){var v=g.v;if(!v)return;any=true;var lim=isPrem()&&S.budgets[g.k];
+  h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+g.em+' '+esc(g.n)+'</span><b'+(lim&&v>lim?' style="color:var(--bd)"':'')+'>'+m(v)+(lim?' / '+m(lim):'')+'</b></div><div class="bar"><i style="width:'+Math.min(100,(lim?v/lim:v/tot)*100)+'%;'+(lim&&v>lim?'background:var(--bd)':'')+'"></i></div></div>'});
  if(!any)h+='<div class="mu">No spending yet. Tap + to add your first expense.</div>';
  h+='</div>';
  h+='<div class="card"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
@@ -150,6 +150,12 @@ function eraseAll(){
 function newCycle(){if(confirm("Clear all spending and start fresh?")){S.expenses=[];S.income=[];save();render()}}
 
 var atype="exp",dAm="",dNt="";
+function lab(e){return typeof e.label==="string"?e.label.replace(/\s+/g," ").trim().slice(0,40).trim():""}
+function catKey(e){var l=lab(e);if(!l)return e.cat;var lo=l.toLowerCase(),i;for(i=0;i<CATS.length;i++)if(lo==CATS[i][0]||lo==CATS[i][2].toLowerCase())return CATS[i][0];return"c:"+lo}
+function cinfo(e){var k=catKey(e);return k.indexOf("c:")==0?[k,"🏷️",lab(e)]:[k].concat(ci(k).slice(1))}
+function grpList(list,byAmt){var o={},a=[];list.forEach(function(e){var c=cinfo(e),g=o[c[0]];if(!g){g=o[c[0]]={k:c[0],em:c[1],n:c[2],v:0};a.push(g)}g.v+=e.amt});
+ var ord=function(g){var i=CATS.map(function(c){return c[0]}).indexOf(g.k);return i<0?99:i};
+ a.sort(byAmt?function(x,y){return y.v-x.v}:function(x,y){return ord(x)-ord(y)||y.v-x.v});return a}
 function incTotal(){return S.income.reduce(function(a,e){return a+e.amt},0)}
 function rdA(){var a=$("am"),n=$("nt");if(a&&n){dAm=a.value;dNt=n.value}}
 function setPick(k){rdA();pick=k;render()}
@@ -159,12 +165,12 @@ function add(){
  var h='<div class="top"><h1>Add '+(inc?"income":"expense")+'</h1></div><div class="card"><div class="seg"><button class="'+(inc?'':'on')+'" onclick="setType(\'exp\')">Expense</button><button class="'+(inc?'on':'')+'" onclick="setType(\'inc\')">Income</button></div><label>Amount</label><input id="am" type="number" inputmode="decimal" placeholder="0.00" value="'+esc(dAm)+'" style="font-size:28px;font-weight:700">';
  if(!inc){h+='<label>Category</label><div class="cats">';
   CATS.forEach(function(c){h+='<div class="cat'+(pick==c[0]?' on':'')+'" onclick="setPick(\''+c[0]+'\')"><span>'+c[1]+'</span>'+c[2]+'</div>'});h+='</div>'}
- h+='<label>Note (optional)</label><input id="nt" value="'+esc(dNt)+'" placeholder="'+(inc?"e.g. part-time job":"e.g. rice & beans")+'"><button onclick="addExp()">Save '+(inc?"income":"expense")+'</button></div>';
+ h+='<label>Note (optional)</label><input id="nt" value="'+esc(dNt)+'" placeholder="'+(inc?"e.g. part-time job":"e.g. Printing (becomes the category)")+'"><button onclick="addExp()">Save '+(inc?"income":"expense")+'</button></div>';
  return h+adBox()}
 function addExp(){var a=parseFloat($("am").value);if(!(a>0)){$("am").focus();return}
  var n=$("nt").value.trim();
  if(atype=="inc")S.income.unshift({id:Date.now(),amt:a,note:n,date:today()});
- else S.expenses.unshift({id:Date.now(),amt:a,cat:pick,note:n,date:today()});
+ else{var ex={id:Date.now(),amt:a,cat:pick,note:n,date:today()},lb=n.replace(/\s+/g," ").trim().slice(0,40).trim();if(lb)ex.label=lb;S.expenses.unshift(ex)}
  dAm="";dNt="";save();view="home";render()}
 
 function hist(){
@@ -172,8 +178,8 @@ function hist(){
  all.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
  var h='<div class="top"><h1>History</h1><span class="mu">'+all.length+' items</span></div><div class="card">';
  if(!all.length)h+='<div class="mu">Nothing logged yet.</div>';
- all.forEach(function(e){var i=e.t=="i",c=i?["","💵","Income"]:ci(e.cat);
-  h+='<div class="row"><div class="e">'+c[1]+'</div><div class="m"><div>'+(esc(e.note)||c[2])+'</div><div class="mu">'+c[2]+' · '+e.date+'</div></div><b'+(i?' style="color:var(--ok)"':'')+'>'+(i?'+':'')+m(e.amt)+'</b><button class="sm ghost" onclick="del('+e.id+',\''+e.t+'\')">✕</button></div>'});
+ all.forEach(function(e){var i=e.t=="i",c=i?["","💵","Income"]:cinfo(e);
+  h+='<div class="row"><div class="e">'+c[1]+'</div><div class="m"><div>'+(esc(e.note)||esc(c[2]))+'</div><div class="mu">'+esc(c[2])+' · '+e.date+'</div></div><b'+(i?' style="color:var(--ok)"':'')+'>'+(i?'+':'')+m(e.amt)+'</b><button class="sm ghost" onclick="del('+e.id+',\''+e.t+'\')">✕</button></div>'});
  return h+'</div>'+adBox()}
 function del(id,t){if(t=="i")S.income=S.income.filter(function(e){return e.id!=id});else S.expenses=S.expenses.filter(function(e){return e.id!=id});save();render()}
 
@@ -245,10 +251,10 @@ function reports(){
  var cmp;if(pe>0){var df=ex-pe,pc=Math.round(Math.abs(df)/pe*100);cmp=df==0?'Same spending as the week before.':'You spent <b style="color:'+(df>0?'var(--bd)':'var(--ok)')+'">'+m(Math.abs(df))+' ('+pc+'%) '+(df>0?'more':'less')+'</b> than the week before ('+m(pe)+').'}
  else cmp=ex>0?'No spending recorded the week before.':'Nothing spent this week.';
  h+='<div class="mu" style="margin-top:10px">'+cmp+'</div></div>';
- var bc={};S.expenses.forEach(function(e){if(e.date>=r[0]&&e.date<=r[1])bc[e.cat]=(bc[e.cat]||0)+e.amt});
+ var wkx=S.expenses.filter(function(e){return e.date>=r[0]&&e.date<=r[1]});
  h+='<div class="card"><h2>Spending by category</h2>';var any=false;
- CATS.slice().sort(function(a,b){return(bc[b[0]]||0)-(bc[a[0]]||0)}).forEach(function(c){var v=bc[c[0]];if(!v)return;any=true;
-  h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+c[1]+' '+c[2]+'</span><b>'+m(v)+' <span class="mu">'+Math.round(v/ex*100)+'%</span></b></div><div class="bar"><i style="width:'+(v/ex*100)+'%"></i></div></div>'});
+ grpList(wkx,true).forEach(function(g){var v=g.v;if(!v)return;any=true;
+  h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+g.em+' '+esc(g.n)+'</span><b>'+m(v)+' <span class="mu">'+Math.round(v/ex*100)+'%</span></b></div><div class="bar"><i style="width:'+(v/ex*100)+'%"></i></div></div>'});
  if(!any)h+='<div class="mu">No spending this week.</div>';h+='</div>';
  var W=[],mx=1,k;for(k=wo-5;k<=wo;k++){var q=rng(k),e=sm(S.expenses,q),i=sm(S.income,q);W.push({l:mon(k),e:e,i:i});mx=Math.max(mx,e,i)}
  var sv='<svg viewBox="0 0 300 140" width="100%" role="img" aria-label="Income and spending for the last 6 weeks">';
