@@ -105,7 +105,9 @@ function loadState(){
  if(fixed){if(bak(raw))loadMsg=MSG_COPY;else{safeMode=true;loadMsg=MSG_NOCOPY}}
  S=s}
 loadState();
-function save(){if(safeMode)return;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+var saveFail=false;
+function save(){if(safeMode){saveFail=true;return}try{localStorage.setItem(STORE,JSON.stringify(S));saveFail=false}catch(e){saveFail=true}}
+function saveBanner(){return saveFail?'<div class="card" role="alert" style="border-color:var(--bd)"><b style="color:var(--bd)">⚠️ Your latest changes may not have been saved</b><div class="mu" style="margin-top:6px">CampusCash couldn’t write to this device’s storage. If you close or refresh the app, recent changes could be lost. Use “Back up my data” on the Home screen to keep a copy.</div><button class="sm" style="margin-top:10px" onclick="save();render()">Try saving again</button></div>':""}
 function $(id){return document.getElementById(id)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -226,7 +228,7 @@ function eraseAll(){
  var ok=true;
  try{localStorage.removeItem(STORE);var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(STORE+"_backup_")===0)ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)})}catch(e){ok=false}
  if(!ok){alert("We couldn’t erase your data because storage isn’t available. Nothing was changed.");return}
- S=fresh();safeMode=false;loadMsg="";rst=null;undoRaw=null;dmsg=null;view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
+ S=fresh();safeMode=false;loadMsg="";rst=null;undoRaw=null;dmsg=null;saveFail=false;view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
  D={title:"",total:"",mode:"equal",people:[{name:"Me",share:""},{name:"",share:""}],err:""};render()}
 function newCycle(){if(confirm("Clear all spending and start fresh?")){S.expenses=[];S.income=[];save();render()}}
 
@@ -366,7 +368,7 @@ function prem(){
 function setB(k,v){var n=parseFloat(v);if(n>0)S.budgets[k]=n;else delete S.budgets[k];save()}
 
 function render(){
- $("app").innerHTML=({home:home,add:add,goals:goals,split:splits,reports:reports,hist:hist,premium:prem})[view]();
+ $("app").innerHTML=saveBanner()+({home:home,add:add,goals:goals,split:splits,reports:reports,hist:hist,premium:prem})[view]();
  var t=[["home","🏠","Home"],["add","➕","Add"],["goals","🎯","Goals"],["split","🧾","Split"],["reports","📈","Reports"],["hist","📜","History"],["premium","⭐","Premium"]];
  $("nav").innerHTML=t.map(function(x){return '<button class="'+(view==x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
  window.scrollTo(0,0)}
