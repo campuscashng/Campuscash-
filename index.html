@@ -23,10 +23,10 @@
 <link rel="apple-touch-startup-image" href="/splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--br:#e5e7eb;--ac:#4f46e5;--ac2:#eef2ff;--ok:#16a34a;--wn:#d97706;--bd:#dc2626;--gold:#f59e0b;
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--br:#e5e7eb;--ac:#4f46e5;--ac2:#eef2ff;--ok:#16a34a;--wn:#d97706;--bd:#dc2626;--gold:#f59e0b;--tip:#7F6320;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;--tip:#E8CF94;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;--tip:#E8CF94;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
@@ -43,6 +43,7 @@ h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
 .grid div{background:rgba(255,255,255,.16);border-radius:12px;padding:10px}
 .grid b{display:block;font-size:18px}
 .mu{color:var(--mu);font-size:13px}
+.tipx{color:var(--tip);font-size:18px;font-weight:700;line-height:1.4}
 label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
 input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
@@ -145,7 +146,7 @@ function home(){
  h+='</div>';
  h+='<div class="card"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
  h+='<button onclick="saveSet()">Save</button><button class="ghost" onclick="newCycle()">Start new cycle (clears spending)</button></div>';
- h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">💡 Survival tip</h2><button class="sm ghost" onclick="nextTip()">Next tip ›</button></div><div class="mu" id="tipx">'+esc(curTip())+'</div></div>';
+ h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">💡 Survival tip</h2><button class="sm ghost" onclick="nextTip()">Next tip ›</button></div><div class="tipx" id="tipx">'+esc(curTip())+'</div></div>';
  h+=dataCard();
  return h}
 function saveSet(){S.allowance=parseFloat($("al").value)||0;S.next=$("nx").value;S.currency=$("cu").value||"$";save();render()}
