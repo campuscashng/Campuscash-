@@ -87,7 +87,7 @@ function tipWake(){if(tdn()!==tipDay)putTip()}
 if(document.addEventListener)document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")tipWake()});
 if(window.addEventListener)window.addEventListener("pageshow",tipWake);
 var STORE="campuscash",VER=1,PREMIUM_LIVE=false,ADS_LIVE=false,safeMode=false,loadMsg="";
-function fresh(){return{v:VER,allowance:0,currency:"₦",next:"",expenses:[],income:[],goals:[],splits:[],budgets:{},premium:false}}
+function fresh(){return{v:VER,allowance:0,currency:"₦",next:"",cycleStart:"",expenses:[],income:[],goals:[],splits:[],budgets:{},premium:false}}
 var S=fresh();
 var view="home",pick="food",showCSV=false;
 function bak(raw){try{localStorage.setItem(STORE+"_backup_"+Date.now(),raw);return true}catch(e){return false}}
@@ -110,6 +110,7 @@ function loadState(){
  if(!isObj(s.budgets)){s.budgets={};fixed=true}
  if(!okNum(s.allowance)){s.allowance=0;fixed=true}
  if(typeof s.next!=="string")s.next="";
+ if(typeof s.cycleStart!=="string"||(s.cycleStart!==""&&!/^\d{4}-\d{2}-\d{2}$/.test(s.cycleStart))){s.cycleStart="";fixed=true}
  s.premium=s.premium===true;
  s.v=Math.max(okNum(+d.v)?+d.v:0,VER);
  if(fixed){if(bak(raw))loadMsg=MSG_COPY;else{safeMode=true;loadMsg=MSG_NOCOPY}}
@@ -123,7 +124,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function today(){return ymd(new Date())}
 function m(n){return S.currency+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})}
-function spent(){return S.expenses.reduce(function(a,e){return a+e.amt},0)}
+function spent(){return cyc(S.expenses).reduce(function(a,e){return a+e.amt},0)}
 function daysLeft(){if(!S.next)return 0;var d=Math.ceil((new Date(S.next+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);return Math.max(d,0)}
 function byCat(){var o={};S.expenses.forEach(function(e){o[e.cat]=(o[e.cat]||0)+e.amt});return o}
 function ci(k){return CATS.filter(function(c){return c[0]==k})[0]||CATS[7]}
@@ -140,12 +141,12 @@ function home(){
  h+=adBox();
  var bc=byCat(),tot=spent()||1;
  h+='<div class="card"><h2>Where it goes</h2>';
- var any=false;grpList(S.expenses).forEach(function(g){var v=g.v;if(!v)return;any=true;var lim=isPrem()&&S.budgets[g.k];
+ var any=false;grpList(cyc(S.expenses)).forEach(function(g){var v=g.v;if(!v)return;any=true;var lim=isPrem()&&S.budgets[g.k];
   h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+g.em+' '+esc(g.n)+'</span><b'+(lim&&v>lim?' style="color:var(--bd)"':'')+'>'+m(v)+(lim?' / '+m(lim):'')+'</b></div><div class="bar"><i style="width:'+Math.min(100,(lim?v/lim:v/tot)*100)+'%;'+(lim&&v>lim?'background:var(--bd)':'')+'"></i></div></div>'});
  if(!any)h+='<div class="mu">No spending yet. Tap + to add your first expense.</div>';
  h+='</div>';
- h+='<div class="card"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
- h+='<button onclick="saveSet()">Save</button><button class="ghost" onclick="newCycle()">Start new cycle (clears spending)</button></div>';
+ h+='<div class="card" id="cc"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
+ h+='<button onclick="saveSet()">Save</button><button class="ghost" onclick="askCycle()">Start new cycle</button>'+cycleBox()+'</div>';
  h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">💡 Survival tip</h2><button class="sm ghost" onclick="nextTip()">Next tip ›</button></div><div class="tipx" id="tipx">'+esc(curTip())+'</div></div>';
  h+=dataCard();
  return h}
@@ -153,7 +154,7 @@ function saveSet(){S.allowance=parseFloat($("al").value)||0;S.next=$("nx").value
 var BK_FORMAT=1,rst=null,undoRaw=null,dmsg=null,DRE=/^\d{4}-\d{2}-\d{2}$/;
 function pos(x){return okNum(x)&&x>0}
 function str(x){return typeof x==="string"}
-function showDc(){render();var el=$("dc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
+function showDc(){render();var el=$(cpend?"cc":"dc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
 function rfClick(){$("rf").click()}
 function bkData(){var d=JSON.parse(JSON.stringify(S));delete d.premium;return d}
 function dl(txt,name){
@@ -185,6 +186,7 @@ function chkData(d){
  if(okNum(d.allowance)&&d.allowance>=0)s.allowance=d.allowance;else top.push("allowance");
  if(str(d.currency)&&d.currency.length>=1&&d.currency.length<=4)s.currency=d.currency;else top.push("currency");
  if(str(d.next)&&(d.next===""||DRE.test(d.next)))s.next=d.next;else top.push("next date");
+ if(d.cycleStart===undefined||d.cycleStart==="")s.cycleStart="";else if(str(d.cycleStart)&&DRE.test(d.cycleStart))s.cycleStart=d.cycleStart;else top.push("cycle start");
  return{state:s,bad:bad,top:top}}
 function validateBackup(text){
  var o,no=function(e){return{ok:false,err:e}};
@@ -222,7 +224,7 @@ function rstBox(){
  var b='<div style="border:1px solid var(--br);border-radius:12px;padding:12px;margin-top:12px"><div class="mu">File: <b style="color:var(--tx)">'+esc(rst.name)+'</b></div>';
  if(!rst.ok)return b+'<div class="err">'+esc(rst.err)+'</div><button class="ghost" onclick="cancelRestore()">OK</button></div>';
  var i=rst.info,s=rst.state;
- b+='<h2 style="margin:10px 0 4px">Restore preview</h2><div class="mu">Backup made '+esc(i.when)+'</div><ul class="f"><li>Allowance: <b>'+fm(s.allowance,s.currency)+'</b>'+(s.next?' · next on '+esc(s.next):'')+'</li><li>Expenses: <b>'+i.ne+'</b></li><li>Income entries: <b>'+i.ni+'</b></li><li>Savings goals: <b>'+i.ng+'</b></li><li>Split bills: <b>'+i.nsp+'</b></li>'+(i.from?'<li>Entries dated '+esc(i.from)+' to '+esc(i.to)+'</li>':'')+'</ul>';
+ b+='<h2 style="margin:10px 0 4px">Restore preview</h2><div class="mu">Backup made '+esc(i.when)+'</div><ul class="f"><li>Allowance: <b>'+fm(s.allowance,s.currency)+'</b>'+(s.next?' · next on '+esc(s.next):'')+'</li><li>Expenses: <b>'+i.ne+'</b></li><li>Income entries: <b>'+i.ni+'</b></li><li>Savings goals: <b>'+i.ng+'</b></li><li>Split bills: <b>'+i.nsp+'</b></li>'+(s.cycleStart?'<li>Current cycle started '+esc(s.cycleStart)+'</li>':'')+(i.from?'<li>Entries dated '+esc(i.from)+' to '+esc(i.to)+'</li>':'')+'</ul>';
  b+='<div class="mu"><b style="color:var(--wn)">This replaces your current data</b> ('+S0().join(", ")+'). It is not merged. A safety copy of your current data is kept first.</div>';
  return b+'<button onclick="doRestore()">Replace my data with this backup</button><button class="ghost" onclick="backupNow()">Save a copy of my current data first</button><button class="ghost" onclick="cancelRestore()">Cancel</button></div>'}
 function S0(){return[S.expenses.length+" expenses",S.income.length+" income entries",S.goals.length+" goals",S.splits.length+" split bills"]}
@@ -238,9 +240,39 @@ function eraseAll(){
  var ok=true;
  try{localStorage.removeItem(STORE);var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(STORE+"_backup_")===0)ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)})}catch(e){ok=false}
  if(!ok){alert("We couldn’t erase your data because storage isn’t available. Nothing was changed.");return}
- S=fresh();safeMode=false;loadMsg="";rst=null;undoRaw=null;dmsg=null;saveFail=false;view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
+ S=fresh();safeMode=false;loadMsg="";rst=null;undoRaw=null;dmsg=null;saveFail=false;cpend=false;cmsg=null;cundo=null;view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
  D={title:"",total:"",mode:"equal",people:[{name:"Me",share:""},{name:"",share:""}],err:""};render()}
-function newCycle(){if(confirm("Clear all spending and start fresh?")){S.expenses=[];S.income=[];save();render()}}
+var cpend=false,cmsg=null,cundo=null;
+function inCyc(e){return !S.cycleStart||e.date>=S.cycleStart}
+function cyc(l){return l.filter(inCyc)}
+function showCc(){render();var el=$("cc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
+function askCycle(){cmsg=null;cpend=true;showCc()}
+function cancelCycle(){cpend=false;showCc()}
+function startCycle(){
+ if(!cpend)return;
+ var prev=S.cycleStart,t=today();
+ S.cycleStart=t;save();cpend=false;cundo={p:prev,s:t};
+ cmsg=saveFail?["err","The new cycle couldn’t be saved yet (see the warning at the top). Nothing was deleted.","",t]:["ok","New cycle started on "+t+". All your earlier expenses and income are still in History and Weekly reports.","undo",t];
+ showCc()}
+function undoCycle(){
+ if(!cundo||S.cycleStart!==cundo.s)return;
+ S.cycleStart=cundo.p;cundo=null;save();
+ cmsg=saveFail?["err","That change couldn’t be saved yet (see the warning at the top). Nothing was deleted.","",S.cycleStart]:["ok","New cycle undone. Home totals count your earlier entries again.","",S.cycleStart];
+ showCc()}
+function cycleBox(){
+ var t=today(),b="";
+ if(cpend){
+  var nt=S.expenses.filter(function(e){return e.date===t}).length+S.income.filter(function(e){return e.date===t}).length;
+  b+='<div style="border:1px solid var(--br);border-radius:12px;padding:12px;margin-top:12px"><h2 style="margin:0 0 6px">Start a new cycle today?</h2>'
+   +'<div class="mu"><b style="color:var(--ok)">Nothing is deleted.</b> All your '+S.expenses.length+' expenses and '+S.income.length+' income entries stay in History and Weekly reports.</div>'
+   +'<ul class="f"><li>Home’s “Left this cycle”, “Spent” and “Where it goes” restart from zero.</li>'
+   +'<li>They will count entries dated <b>'+esc(t)+'</b> or later. <b>Entries dated today count toward the new cycle</b>, including any you already logged today'+(nt?' ('+nt+' so far)':'')+'.</li>'
+   +'<li>Your allowance, next allowance date, goals, split bills and budgets stay as they are. Update the allowance and date afterwards.</li></ul>'
+   +(dmsg&&/backup/i.test(dmsg[1])&&dmsg[2]!=="undo"?'<div class="mu" style="color:'+(dmsg[0]=="ok"?'var(--ok)':'var(--bd)')+'">'+esc(dmsg[1])+'</div>':'')
+   +'<button class="ghost" onclick="backupNow()">Back up my data first</button><button onclick="startCycle()">Start new cycle</button><button class="ghost" onclick="cancelCycle()">Cancel</button></div>'}
+ else if(S.cycleStart)b+='<div class="mu" style="margin-top:12px">Current cycle started <b style="color:var(--tx)">'+esc(S.cycleStart)+'</b>. Earlier entries stay in History and Reports.</div>';
+ if(cmsg&&cmsg[3]===S.cycleStart)b+='<div class="mu" style="margin-top:8px;color:'+(cmsg[0]=="ok"?'var(--ok)':'var(--bd)')+'">'+esc(cmsg[1])+(cmsg[2]=="undo"&&cundo&&S.cycleStart===cundo.s?' <button class="sm ghost" onclick="undoCycle()">Undo</button>':'')+'</div>';
+ return b}
 
 var atype="exp",dAm="",dNt="";
 function lab(e){return typeof e.label==="string"?e.label.replace(/\s+/g," ").trim().slice(0,40).trim():""}
@@ -249,7 +281,7 @@ function cinfo(e){var k=catKey(e);return k.indexOf("c:")==0?[k,"🏷️",lab(e)]
 function grpList(list,byAmt){var o={},a=[];list.forEach(function(e){var c=cinfo(e),g=o[c[0]];if(!g){g=o[c[0]]={k:c[0],em:c[1],n:c[2],v:0};a.push(g)}g.v+=e.amt});
  var ord=function(g){var i=CATS.map(function(c){return c[0]}).indexOf(g.k);return i<0?99:i};
  a.sort(byAmt?function(x,y){return y.v-x.v}:function(x,y){return ord(x)-ord(y)||y.v-x.v});return a}
-function incTotal(){return S.income.reduce(function(a,e){return a+e.amt},0)}
+function incTotal(){return cyc(S.income).reduce(function(a,e){return a+e.amt},0)}
 function rdA(){var a=$("am"),n=$("nt");if(a&&n){dAm=a.value;dNt=n.value}}
 function setPick(k){rdA();pick=k;render()}
 function setType(t){rdA();atype=t;render()}
@@ -271,10 +303,14 @@ function hist(){
  all.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
  var h='<div class="top"><h1>History</h1><span class="mu">'+all.length+' items</span></div><div class="card">';
  if(!all.length)h+='<div class="mu">Nothing logged yet.</div>';
- all.forEach(function(e){var i=e.t=="i",c=i?["","💵","Income"]:cinfo(e);
+ var dv=false;all.forEach(function(e){if(S.cycleStart&&!dv&&e.date<S.cycleStart){dv=true;h+='<div class="mu" style="text-align:center;padding:10px 0;border-bottom:1px solid var(--br)">— New cycle started '+esc(S.cycleStart)+' · earlier entries below —</div>'}var i=e.t=="i",c=i?["","💵","Income"]:cinfo(e);
   h+='<div class="row"><div class="e">'+c[1]+'</div><div class="m"><div>'+(esc(e.note)||esc(c[2]))+'</div><div class="mu">'+esc(c[2])+' · '+e.date+'</div></div><b'+(i?' style="color:var(--ok)"':'')+'>'+(i?'+':'')+m(e.amt)+'</b><button class="sm ghost" onclick="del('+e.id+',\''+e.t+'\')">✕</button></div>'});
  return h+'</div>'+adBox()}
-function del(id,t){if(t=="i")S.income=S.income.filter(function(e){return e.id!=id});else S.expenses=S.expenses.filter(function(e){return e.id!=id});save();render()}
+function del(id,t){
+ var inc=t=="i",e=(inc?S.income:S.expenses).filter(function(x){return x.id==id})[0];if(!e)return;
+ var nm=e.note||(inc?"Income":cinfo(e)[2]);
+ if(!confirm("Delete this "+(inc?"income entry":"expense")+"?\n\n"+m(e.amt)+" · "+nm+"\n"+e.date+"\n\nThis can’t be undone."))return;
+ if(inc)S.income=S.income.filter(function(x){return x.id!=id});else S.expenses=S.expenses.filter(function(x){return x.id!=id});save();render()}
 
 function dd(s){return Math.round((new Date(s+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5)}
 function gsum(g){return g.contribs.reduce(function(a,c){return a+c.amt},0)}
