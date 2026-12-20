@@ -23,10 +23,10 @@
 <link rel="apple-touch-startup-image" href="/splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--br:#e5e7eb;--ac:#4f46e5;--ac2:#eef2ff;--ok:#16a34a;--wn:#d97706;--bd:#dc2626;--gold:#f59e0b;--tip:#7F6320;
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--br:#e5e7eb;--ac:#4f46e5;--ac2:#eef2ff;--ok:#16a34a;--wn:#d97706;--bd:#dc2626;--gold:#f59e0b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;--tip:#E8CF94;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;--tip:#E8CF94;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mu:#9aa1b5;--br:#262b42;--ac:#818cf8;--ac2:#232850;--ok:#4ade80;--wn:#fbbf24;--bd:#f87171;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
@@ -43,7 +43,6 @@ h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
 .grid div{background:rgba(255,255,255,.16);border-radius:12px;padding:10px}
 .grid b{display:block;font-size:18px}
 .mu{color:var(--mu);font-size:13px}
-.tipx{color:var(--tip);font-size:18px;font-weight:700;line-height:1.4}
 label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
 input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
@@ -76,18 +75,9 @@ textarea{height:110px;font-size:12px}
 <nav id="nav"></nav>
 <script>
 var CATS=[["food","🍜","Food"],["transport","🚌","Transport"],["airtime","📱","Airtime"],["rent","🏠","Rent/bills"],["study","📚","Study"],["fun","🎉","Fun"],["health","💊","Health"],["other","🧾","Other"]];
-var TIPC=[["Pay yourself first: move a little to savings the day your allowance lands, before you spend.", "A budget isn’t a punishment. It’s telling your money where to go instead of asking where it went.", "Track the small spends. Ten “just this once” buys quietly add up to one big hole.", "Want something that isn’t essential? Wait 24 hours. If you still want it, plan for it.", "Know your daily number: allowance ÷ days to the next one. CampusCash works it out for you on Home.", "Broke is a season, not an identity. Every careful choice today builds a calmer tomorrow.", "Lending to a friend? Only lend what you can live without, and agree on a payback date.", "Give your savings a name and a date. “Laptop by March” beats “save money” every time.", "Free beats cheap: check campus events, library resources and student discounts first.", "Allowance finished early? Don’t spiral. See what happened, adjust, and start the next cycle smarter.", "Keep a small emergency pot, even a tiny one. It turns a crisis into an inconvenience."], ["Cook in batches: one big pot of stew can carry you through three busy days.", "Buy foodstuff with roommates and split it. Rice, beans and garri love company.", "Skipping meals to save money costs you focus, mood and health. Eat something real.", "Learn three cheap meals you can cook half-asleep. That’s adulting, level one.", "A trip to the market usually beats the mini-store on price. Compare before you buy.", "Plan tomorrow’s food tonight. Hungry decisions are expensive decisions.", "Groundnuts, bananas and bread are cheap, filling snacks. Your wallet and energy will both smile.", "Carry water and a snack on long campus days. Small habit, big savings.", "Instant noodles are a friend, not family. Add an egg or vegetables to give them a promotion.", "Cooking is a life skill, not a gender role. Everyone deserves to feed themselves well.", "Leftovers are tomorrow’s lunch. Store them properly and your future self says thanks."], ["Walk the short routes when it’s safe and manageable. Your legs are free, and they never run out of airtime.", "Share rides with people on your route and split the fare.", "Ask the usual fare before you board so nobody sells you the “special price”.", "Bundle your errands into one trip instead of three. Fewer trips, fewer fares.", "Printing and photocopies add up. Share soft copies and print only what you need.", "Keep a little transport money untouchable. Being stranded costs more than any fare.", "Leave early. You dodge rush-hour prices and rush-hour stress in one move.", "Campus snacks, printing and recharge cards are small leaks. Name them, then cap them.", "Cheaper isn’t better if it isn’t safe. Take the ride you trust, especially at night.", "Carry small change. It saves arguments and overpaying.", "Know your route before you set off. A wrong turn costs time and money."], ["Data bundles usually beat pay-as-you-go. Check the cheaper plans before you subscribe.", "Switch off background data for apps you don’t need. Your MBs will last longer.", "Download lecture materials on Wi-Fi, then study offline without burning data.", "Set a monthly airtime and data budget and treat it like rent.", "Videos eat data. Lower the quality or save the binge for campus Wi-Fi.", "Check your subscriptions. Auto-renew quietly drains many students.", "A message is cheaper than a long call. Say it short, say it sweet.", "Keep a little emergency airtime. A dead line in exam week is not a vibe.", "Turn on data saver mode. Same internet, smaller bill.", "Use calling apps when you’re on campus Wi-Fi and save your airtime.", "Update apps on Wi-Fi only. Big updates can swallow a whole bundle."], ["Agree on house rules early: cleaning, noise, guests and shared costs. It prevents wahala later.", "Label your food and valuables. Friendly doesn’t mean unlabeled.", "Lock away your documents and valuables. Prevention is cheaper than replacement.", "Light is on? Charge your phone and power bank. Power cuts never send warnings.", "Roommates are different people. Say what bothers you early and politely.", "A tidy space is a calmer mind. Ten minutes of cleaning can reset your day.", "Splitting a kettle, stove or gas? Write down who paid so nobody fights later.", "Get a good lock and actually use it, even in a friendly hostel.", "Know your hostel exits, the security contact and the nearest clinic.", "Noise etiquette is respect. Headphones are a gift to everyone around you.", "Comparing places to live? Count transport, light, water and security, not just the rent."], ["Study in short bursts: 25 minutes focused, 5 minutes break. Your brain loves rhythm.", "Start with the hardest topic while you’re fresh. Save the easy ones for when you’re tired.", "Don’t read all night before an exam. Sleep is part of studying.", "Past questions are gold. Practise them under real exam time.", "Join a study group that actually studies. Choose focus over noise.", "Go to class, even the early ones. Half the notes come from simply showing up.", "Put a weekly timetable where you can see it. Plans on paper beat plans in your head.", "Ask questions. If you’re confused, someone else is too. They’re just quieter.", "Phone on silent while studying. Notifications can wait; your result can’t.", "A carryover isn’t the end. It’s feedback. Fix the method and run it back.", "Progress beats perfection. A little revision daily beats panic revision once."], ["Feeling overwhelmed is normal. Breathe, pick one small next step, and just do that.", "Rest isn’t laziness. A tired mind learns slowly.", "You don’t have to carry everything alone. Talking to someone you trust lightens the load.", "If low mood or worry lasts for weeks, please talk to a counsellor or someone you trust. Asking for help is strength.", "Comparison steals joy. People post highlights and hide struggles.", "A bad day is a day, not a verdict. Tomorrow gets a fresh page.", "Move your body: a walk, a stretch, a dance in your room. Mood loves movement.", "Your worth is not your CGPA, your clothes or your followers.", "Take a break from social media. It will survive without you for an hour.", "Name the feeling out loud: “I’m stressed”, “I’m sad”. Naming it shrinks it.", "Celebrate small wins: submitted the assignment, ate well, made it to class. They count."], ["You belong here. You worked to get in, so walk in like you know it.", "Compare yourself with who you were last semester, not with someone online.", "Confidence is built by doing things while nervous. Start before you feel ready.", "Mistakes are tuition. Learn the lesson so you don’t pay twice.", "Learn one skill outside your course this semester: design, coding, writing or a language.", "“I don’t know yet” is where every expert started.", "Your dreams don’t need anyone’s permission, only your effort.", "Carry yourself in a way you’re proud of. It changes how you show up.", "Read widely. Ideas are cheap, and they make you richer.", "Be known for keeping your word. It outlasts any grade.", "Be proud of how far you’ve come, even when it feels slow."], ["Real friends clap for your progress and don’t drain your pocket.", "“No” is a complete sentence. You can say it kindly and firmly.", "Pressure isn’t love. In every relationship, respect and consent come first.", "Don’t spend money you don’t have to impress people who won’t remember.", "Choose friends who push you toward your goals, not away from them.", "Friendship and love should never cost you your peace, your studies or your safety.", "Gifts with strings attached are loans with terrible interest. Watch for them.", "It’s okay to outgrow a circle. Not every season needs every person.", "Be the friend you’d like to have: reliable, honest and kind.", "Respect isn’t agreement. Give people room to be different.", "Heartbreak hurts and it passes. Lean on friends, keep your routine, be gentle with yourself."], ["Never share your PIN, OTP or password, even with someone claiming to be from your bank.", "Confirm payment in your own banking app before handing over anything. Screenshots can lie.", "Tell a friend where you’re going and when you’ll be back, especially at night.", "Trust your instincts. If a place or person feels off, leave.", "Watch your drink at parties and never accept one you didn’t see poured.", "Water, real food and sleep: boring basics, powerful results.", "A fever that won’t go away? Visit the clinic. Guessing with drugs can make things worse.", "“Instant cash” loan apps can trap you with crazy interest and harassment. Think twice.", "Wash your hands before eating. Small habit, fewer sick days.", "Use strong, different passwords and lock your phone. Lose the phone, not your money.", "Betting isn’t a reliable side hustle. Don’t risk money you can’t afford to lose."], ["Discipline is choosing what you want most over what you want right now.", "Write down where you want to be in five years, then tie today’s habits to it.", "Small habits compound. Ten minutes a day becomes sixty hours a year.", "Start your CV and online professional profile early. Opportunity loves the prepared.", "Look for internships, volunteering and campus roles. Experience is currency too.", "Learn how money grows, and how scams hide behind big promises.", "Make choices you’d be proud to explain to your future self.", "Independence means owning your choices. It feels heavy and powerful at once.", "Be kind and curious with seniors, lecturers and alumni. Ask questions and say thank you.", "A side income is great, but protect time for your studies too.", "Give up a little comfort now. Future you will build a life on it."], ["Sapa knocked again? Open CampusCash, face the numbers, and show it who’s boss.", "“This won’t come out in the exam,” said the lecturer. It came out. It always comes out.", "Group project: five names on the cover, two people working. Be the reliable one.", "Light went off at 99% charge. Every student has lived this story.", "You read all night and the test got postponed. Your brain is richer anyway.", "8am class: half the room asleep, the other half pretending not to be.", "Weekend plan: study. Weekend reality: sleep, eat, repeat. Sometimes that’s fine.", "Noodles at midnight hit different. Add an egg and call it fine dining.", "Course registration: the ancient art of patience, hope and refreshing the portal.", "“I’ll start reading next week” has been said since forever. Start today and surprise yourself.", "Surviving school is a team sport: share notes, share jokes, share plug sockets."]];
-var TIPS=[];(function(){var m=0,r,c;TIPC.forEach(function(a){if(a.length>m)m=a.length});for(r=0;r<m;r++)for(c=0;c<TIPC.length;c++)if(r<TIPC[c].length)TIPS.push(TIPC[c][r])})();
-var tipDay=null,tipShift=0;
-function tdn(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
-function curTip(){var n=tdn(),L=TIPS.length;if(n!==tipDay){tipDay=n;tipShift=0}return TIPS[((n+tipShift)%L+L)%L]}
-function putTip(){var el=$("tipx");if(el)el.textContent=curTip()}
-function nextTip(){curTip();tipShift++;putTip()}
-function tipWake(){if(tdn()!==tipDay)putTip()}
-if(document.addEventListener)document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")tipWake()});
-if(window.addEventListener)window.addEventListener("pageshow",tipWake);
+var TIPS=["Cook in batches: one big pot covers 3–4 meals.","Buy airtime/data bundles, not pay-as-you-go.","Walk or share rides for short trips.","Check student discounts before you pay.","Pay yourself first: set aside 10% on allowance day.","Track every small spend; it adds up fast."];
 var STORE="campuscash",VER=1,PREMIUM_LIVE=false,ADS_LIVE=false,safeMode=false,loadMsg="";
-function fresh(){return{v:VER,allowance:0,currency:"₦",next:"",cycleStart:"",expenses:[],income:[],goals:[],splits:[],budgets:{},premium:false}}
+function fresh(){return{v:VER,allowance:0,currency:"₦",next:"",expenses:[],income:[],goals:[],splits:[],budgets:{},premium:false}}
 var S=fresh();
 var view="home",pick="food",showCSV=false;
 function bak(raw){try{localStorage.setItem(STORE+"_backup_"+Date.now(),raw);return true}catch(e){return false}}
@@ -110,7 +100,6 @@ function loadState(){
  if(!isObj(s.budgets)){s.budgets={};fixed=true}
  if(!okNum(s.allowance)){s.allowance=0;fixed=true}
  if(typeof s.next!=="string")s.next="";
- if(typeof s.cycleStart!=="string"||(s.cycleStart!==""&&!/^\d{4}-\d{2}-\d{2}$/.test(s.cycleStart))){s.cycleStart="";fixed=true}
  s.premium=s.premium===true;
  s.v=Math.max(okNum(+d.v)?+d.v:0,VER);
  if(fixed){if(bak(raw))loadMsg=MSG_COPY;else{safeMode=true;loadMsg=MSG_NOCOPY}}
@@ -124,7 +113,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function today(){return ymd(new Date())}
 function m(n){return S.currency+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})}
-function spent(){return cyc(S.expenses).reduce(function(a,e){return a+e.amt},0)}
+function spent(){return S.expenses.reduce(function(a,e){return a+e.amt},0)}
 function daysLeft(){if(!S.next)return 0;var d=Math.ceil((new Date(S.next+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);return Math.max(d,0)}
 function byCat(){var o={};S.expenses.forEach(function(e){o[e.cat]=(o[e.cat]||0)+e.amt});return o}
 function ci(k){return CATS.filter(function(c){return c[0]==k})[0]||CATS[7]}
@@ -141,20 +130,20 @@ function home(){
  h+=adBox();
  var bc=byCat(),tot=spent()||1;
  h+='<div class="card"><h2>Where it goes</h2>';
- var any=false;grpList(cyc(S.expenses)).forEach(function(g){var v=g.v;if(!v)return;any=true;var lim=isPrem()&&S.budgets[g.k];
+ var any=false;grpList(S.expenses).forEach(function(g){var v=g.v;if(!v)return;any=true;var lim=isPrem()&&S.budgets[g.k];
   h+='<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>'+g.em+' '+esc(g.n)+'</span><b'+(lim&&v>lim?' style="color:var(--bd)"':'')+'>'+m(v)+(lim?' / '+m(lim):'')+'</b></div><div class="bar"><i style="width:'+Math.min(100,(lim?v/lim:v/tot)*100)+'%;'+(lim&&v>lim?'background:var(--bd)':'')+'"></i></div></div>'});
  if(!any)h+='<div class="mu">No spending yet. Tap + to add your first expense.</div>';
  h+='</div>';
- h+='<div class="card" id="cc"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
- h+='<button onclick="saveSet()">Save</button><button class="ghost" onclick="askCycle()">Start new cycle</button>'+cycleBox()+'</div>';
- h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">💡 Survival tip</h2><button class="sm ghost" onclick="nextTip()">Next tip ›</button></div><div class="tipx" id="tipx">'+esc(curTip())+'</div></div>';
+ h+='<div class="card"><h2>⚙️ Allowance setup</h2><label>Allowance this cycle</label><input id="al" type="number" inputmode="decimal" value="'+(S.allowance||"")+'" placeholder="e.g. 300"><label>Next allowance date</label><input id="nx" type="date" value="'+S.next+'"><label>Currency symbol</label><input id="cu" maxlength="4" value="'+esc(S.currency)+'">';
+ h+='<button onclick="saveSet()">Save</button><button class="ghost" onclick="newCycle()">Start new cycle (clears spending)</button></div>';
+ h+='<div class="card"><h2>💡 Survival tip</h2><div class="mu">'+TIPS[new Date().getDate()%TIPS.length]+'</div></div>';
  h+=dataCard();
  return h}
 function saveSet(){S.allowance=parseFloat($("al").value)||0;S.next=$("nx").value;S.currency=$("cu").value||"$";save();render()}
 var BK_FORMAT=1,rst=null,undoRaw=null,dmsg=null,DRE=/^\d{4}-\d{2}-\d{2}$/;
 function pos(x){return okNum(x)&&x>0}
 function str(x){return typeof x==="string"}
-function showDc(){render();var el=$(cpend?"cc":"dc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
+function showDc(){render();var el=$("dc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
 function rfClick(){$("rf").click()}
 function bkData(){var d=JSON.parse(JSON.stringify(S));delete d.premium;return d}
 function dl(txt,name){
@@ -186,7 +175,6 @@ function chkData(d){
  if(okNum(d.allowance)&&d.allowance>=0)s.allowance=d.allowance;else top.push("allowance");
  if(str(d.currency)&&d.currency.length>=1&&d.currency.length<=4)s.currency=d.currency;else top.push("currency");
  if(str(d.next)&&(d.next===""||DRE.test(d.next)))s.next=d.next;else top.push("next date");
- if(d.cycleStart===undefined||d.cycleStart==="")s.cycleStart="";else if(str(d.cycleStart)&&DRE.test(d.cycleStart))s.cycleStart=d.cycleStart;else top.push("cycle start");
  return{state:s,bad:bad,top:top}}
 function validateBackup(text){
  var o,no=function(e){return{ok:false,err:e}};
@@ -224,7 +212,7 @@ function rstBox(){
  var b='<div style="border:1px solid var(--br);border-radius:12px;padding:12px;margin-top:12px"><div class="mu">File: <b style="color:var(--tx)">'+esc(rst.name)+'</b></div>';
  if(!rst.ok)return b+'<div class="err">'+esc(rst.err)+'</div><button class="ghost" onclick="cancelRestore()">OK</button></div>';
  var i=rst.info,s=rst.state;
- b+='<h2 style="margin:10px 0 4px">Restore preview</h2><div class="mu">Backup made '+esc(i.when)+'</div><ul class="f"><li>Allowance: <b>'+fm(s.allowance,s.currency)+'</b>'+(s.next?' · next on '+esc(s.next):'')+'</li><li>Expenses: <b>'+i.ne+'</b></li><li>Income entries: <b>'+i.ni+'</b></li><li>Savings goals: <b>'+i.ng+'</b></li><li>Split bills: <b>'+i.nsp+'</b></li>'+(s.cycleStart?'<li>Current cycle started '+esc(s.cycleStart)+'</li>':'')+(i.from?'<li>Entries dated '+esc(i.from)+' to '+esc(i.to)+'</li>':'')+'</ul>';
+ b+='<h2 style="margin:10px 0 4px">Restore preview</h2><div class="mu">Backup made '+esc(i.when)+'</div><ul class="f"><li>Allowance: <b>'+fm(s.allowance,s.currency)+'</b>'+(s.next?' · next on '+esc(s.next):'')+'</li><li>Expenses: <b>'+i.ne+'</b></li><li>Income entries: <b>'+i.ni+'</b></li><li>Savings goals: <b>'+i.ng+'</b></li><li>Split bills: <b>'+i.nsp+'</b></li>'+(i.from?'<li>Entries dated '+esc(i.from)+' to '+esc(i.to)+'</li>':'')+'</ul>';
  b+='<div class="mu"><b style="color:var(--wn)">This replaces your current data</b> ('+S0().join(", ")+'). It is not merged. A safety copy of your current data is kept first.</div>';
  return b+'<button onclick="doRestore()">Replace my data with this backup</button><button class="ghost" onclick="backupNow()">Save a copy of my current data first</button><button class="ghost" onclick="cancelRestore()">Cancel</button></div>'}
 function S0(){return[S.expenses.length+" expenses",S.income.length+" income entries",S.goals.length+" goals",S.splits.length+" split bills"]}
@@ -240,39 +228,9 @@ function eraseAll(){
  var ok=true;
  try{localStorage.removeItem(STORE);var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(STORE+"_backup_")===0)ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)})}catch(e){ok=false}
  if(!ok){alert("We couldn’t erase your data because storage isn’t available. Nothing was changed.");return}
- S=fresh();safeMode=false;loadMsg="";rst=null;undoRaw=null;dmsg=null;saveFail=false;cpend=false;cmsg=null;cundo=null;view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
+ S=fresh();safeMode=false;loadMsg="";rst=null;undoRaw=null;dmsg=null;saveFail=false;view="home";pick="food";atype="exp";dAm="";dNt="";gerr="";wo=0;showCSV=false;
  D={title:"",total:"",mode:"equal",people:[{name:"Me",share:""},{name:"",share:""}],err:""};render()}
-var cpend=false,cmsg=null,cundo=null;
-function inCyc(e){return !S.cycleStart||e.date>=S.cycleStart}
-function cyc(l){return l.filter(inCyc)}
-function showCc(){render();var el=$("cc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}
-function askCycle(){cmsg=null;cpend=true;showCc()}
-function cancelCycle(){cpend=false;showCc()}
-function startCycle(){
- if(!cpend)return;
- var prev=S.cycleStart,t=today();
- S.cycleStart=t;save();cpend=false;cundo={p:prev,s:t};
- cmsg=saveFail?["err","The new cycle couldn’t be saved yet (see the warning at the top). Nothing was deleted.","",t]:["ok","New cycle started on "+t+". All your earlier expenses and income are still in History and Weekly reports.","undo",t];
- showCc()}
-function undoCycle(){
- if(!cundo||S.cycleStart!==cundo.s)return;
- S.cycleStart=cundo.p;cundo=null;save();
- cmsg=saveFail?["err","That change couldn’t be saved yet (see the warning at the top). Nothing was deleted.","",S.cycleStart]:["ok","New cycle undone. Home totals count your earlier entries again.","",S.cycleStart];
- showCc()}
-function cycleBox(){
- var t=today(),b="";
- if(cpend){
-  var nt=S.expenses.filter(function(e){return e.date===t}).length+S.income.filter(function(e){return e.date===t}).length;
-  b+='<div style="border:1px solid var(--br);border-radius:12px;padding:12px;margin-top:12px"><h2 style="margin:0 0 6px">Start a new cycle today?</h2>'
-   +'<div class="mu"><b style="color:var(--ok)">Nothing is deleted.</b> All your '+S.expenses.length+' expenses and '+S.income.length+' income entries stay in History and Weekly reports.</div>'
-   +'<ul class="f"><li>Home’s “Left this cycle”, “Spent” and “Where it goes” restart from zero.</li>'
-   +'<li>They will count entries dated <b>'+esc(t)+'</b> or later. <b>Entries dated today count toward the new cycle</b>, including any you already logged today'+(nt?' ('+nt+' so far)':'')+'.</li>'
-   +'<li>Your allowance, next allowance date, goals, split bills and budgets stay as they are. Update the allowance and date afterwards.</li></ul>'
-   +(dmsg&&/backup/i.test(dmsg[1])&&dmsg[2]!=="undo"?'<div class="mu" style="color:'+(dmsg[0]=="ok"?'var(--ok)':'var(--bd)')+'">'+esc(dmsg[1])+'</div>':'')
-   +'<button class="ghost" onclick="backupNow()">Back up my data first</button><button onclick="startCycle()">Start new cycle</button><button class="ghost" onclick="cancelCycle()">Cancel</button></div>'}
- else if(S.cycleStart)b+='<div class="mu" style="margin-top:12px">Current cycle started <b style="color:var(--tx)">'+esc(S.cycleStart)+'</b>. Earlier entries stay in History and Reports.</div>';
- if(cmsg&&cmsg[3]===S.cycleStart)b+='<div class="mu" style="margin-top:8px;color:'+(cmsg[0]=="ok"?'var(--ok)':'var(--bd)')+'">'+esc(cmsg[1])+(cmsg[2]=="undo"&&cundo&&S.cycleStart===cundo.s?' <button class="sm ghost" onclick="undoCycle()">Undo</button>':'')+'</div>';
- return b}
+function newCycle(){if(confirm("Clear all spending and start fresh?")){S.expenses=[];S.income=[];save();render()}}
 
 var atype="exp",dAm="",dNt="";
 function lab(e){return typeof e.label==="string"?e.label.replace(/\s+/g," ").trim().slice(0,40).trim():""}
@@ -281,7 +239,7 @@ function cinfo(e){var k=catKey(e);return k.indexOf("c:")==0?[k,"🏷️",lab(e)]
 function grpList(list,byAmt){var o={},a=[];list.forEach(function(e){var c=cinfo(e),g=o[c[0]];if(!g){g=o[c[0]]={k:c[0],em:c[1],n:c[2],v:0};a.push(g)}g.v+=e.amt});
  var ord=function(g){var i=CATS.map(function(c){return c[0]}).indexOf(g.k);return i<0?99:i};
  a.sort(byAmt?function(x,y){return y.v-x.v}:function(x,y){return ord(x)-ord(y)||y.v-x.v});return a}
-function incTotal(){return cyc(S.income).reduce(function(a,e){return a+e.amt},0)}
+function incTotal(){return S.income.reduce(function(a,e){return a+e.amt},0)}
 function rdA(){var a=$("am"),n=$("nt");if(a&&n){dAm=a.value;dNt=n.value}}
 function setPick(k){rdA();pick=k;render()}
 function setType(t){rdA();atype=t;render()}
@@ -303,14 +261,10 @@ function hist(){
  all.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
  var h='<div class="top"><h1>History</h1><span class="mu">'+all.length+' items</span></div><div class="card">';
  if(!all.length)h+='<div class="mu">Nothing logged yet.</div>';
- var dv=false;all.forEach(function(e){if(S.cycleStart&&!dv&&e.date<S.cycleStart){dv=true;h+='<div class="mu" style="text-align:center;padding:10px 0;border-bottom:1px solid var(--br)">— New cycle started '+esc(S.cycleStart)+' · earlier entries below —</div>'}var i=e.t=="i",c=i?["","💵","Income"]:cinfo(e);
+ all.forEach(function(e){var i=e.t=="i",c=i?["","💵","Income"]:cinfo(e);
   h+='<div class="row"><div class="e">'+c[1]+'</div><div class="m"><div>'+(esc(e.note)||esc(c[2]))+'</div><div class="mu">'+esc(c[2])+' · '+e.date+'</div></div><b'+(i?' style="color:var(--ok)"':'')+'>'+(i?'+':'')+m(e.amt)+'</b><button class="sm ghost" onclick="del('+e.id+',\''+e.t+'\')">✕</button></div>'});
  return h+'</div>'+adBox()}
-function del(id,t){
- var inc=t=="i",e=(inc?S.income:S.expenses).filter(function(x){return x.id==id})[0];if(!e)return;
- var nm=e.note||(inc?"Income":cinfo(e)[2]);
- if(!confirm("Delete this "+(inc?"income entry":"expense")+"?\n\n"+m(e.amt)+" · "+nm+"\n"+e.date+"\n\nThis can’t be undone."))return;
- if(inc)S.income=S.income.filter(function(x){return x.id!=id});else S.expenses=S.expenses.filter(function(x){return x.id!=id});save();render()}
+function del(id,t){if(t=="i")S.income=S.income.filter(function(e){return e.id!=id});else S.expenses=S.expenses.filter(function(e){return e.id!=id});save();render()}
 
 function dd(s){return Math.round((new Date(s+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5)}
 function gsum(g){return g.contribs.reduce(function(a,c){return a+c.amt},0)}
